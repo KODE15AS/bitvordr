@@ -11,7 +11,7 @@ og leverer dem som filer til drengene. Bitvordr viser aldri en verdi.
 |---|---|---|
 | GitHub-repo | 🔒 | https://github.com/KODE15AS/bitvordr |
 | Web-UI (full, skriving) | 🔒 | https://cadify104raven.tail14de1b.ts.net:8447 (Tailscale), og http://127.0.0.1:8502 på raven |
-| Web-UI (lesemodus) | 🌐 | https://bitvordr.kode15.app (planlagt, etappe 1) |
+| Web-UI (lesemodus) | 🌐 | https://bitvordr.kode15.app (bestilt: A-post og gateway-blokk), upstream `10.5.0.22:8505` |
 | Healthcheck | 🔒 | `docker exec bitvordr bitvordr helse` |
 | Bitwarden Secrets Manager | 🔒 | https://vault.bitwarden.com (organisasjon KODE15, «Prosjekt Bitvordr») |
 
@@ -32,9 +32,11 @@ det får gjøre:
 | 8000 | les | Bare strukturen: hvilke drenger og tjenester som har hemmeligheter. Ingen datoer, ingen lesbare navn, ingen skriving |
 | 8001 | full | Oversikten over parene og skjemaet for nye hemmeligheter og rotasjon |
 
-8001 publiseres bare på `127.0.0.1:8502` på verten. Containeren står ikke
-på `drengr-nett`, fordi andre drenger der ville nådd 8001 direkte. Den
-offentlige lesemodusen kobles på med en egen løsning for dette.
+8001 publiseres bare på `127.0.0.1:8502` og nås over Tailscale (8447):
+der er skrivemodus. 8000 publiseres på servernettet (`10.5.0.22:8505`), der
+`web-gateway` når den for `bitvordr.kode15.app`: der er lesemodus.
+Containeren står ikke på `drengr-nett`, fordi andre drenger der ville nådd
+8001 direkte. Innlogging med super admin erstatter dette senere (etappe 5).
 
 Lageret kan bare liste og lage. Det finnes ingen kode som overskriver eller
 sletter en hemmelighet: rotasjon lager en ny oppføring med samme navn, og

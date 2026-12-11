@@ -45,8 +45,11 @@ statisk() {
     echo "compose.yaml gir tokenet som miljøvariabel. Det skal være en secret."; feil=1
   fi
   grep -q 'environment: BWS_ACCESS_TOKEN' <<<"$compose" || { echo "compose.yaml mangler secreten bws_token."; feil=1; }
-  if grep -E '^\s*-\s*"?[0-9.]*:?[0-9]+:800[01]' <<<"$compose" | grep -v '127.0.0.1:'; then
-    echo "compose.yaml publiserer en port utenfor 127.0.0.1."; feil=1
+  if grep -E ':8001"?\s*$' <<<"$compose" | grep -v '"127.0.0.1:'; then
+    echo "compose.yaml publiserer den skrivende porten 8001 utenfor 127.0.0.1."; feil=1
+  fi
+  if grep -E ':8000"?\s*$' <<<"$compose" | grep -vE '"(127.0.0.1|10.5.0.22):'; then
+    echo "compose.yaml publiserer den lesende porten 8000 utenfor 127.0.0.1 og servernettet."; feil=1
   fi
   if grep -q 'drengr-nett' <<<"$compose"; then
     echo "compose.yaml har drengr-nett: der når andre drenger den skrivende lytteren."; feil=1
