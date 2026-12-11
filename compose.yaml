@@ -10,6 +10,12 @@ services:
       BWS_PROSJEKT: Prosjekt Bitvordr
     secrets:
       - bws_token
+    # Samme bruker som leveringsskriptet på verten, så begge når socketen
+    # i run/ (700). data/ har kø og leveringsstatus, aldri verdier.
+    user: "1000:1000"
+    volumes:
+      - ./data:/data
+      - ./run:/run/bitvordr
     # 8001 skriver og publiseres bare på 127.0.0.1 (Tailscale 8447).
     # 8000 bare leser og publiseres på servernettet, der web-gateway når
     # den for bitvordr.kode15.app. Containeren står ikke på drengr-nett:

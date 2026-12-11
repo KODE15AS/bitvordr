@@ -22,6 +22,9 @@ handoveren i `handover/` (tilstanden).
 - Lageret skal bare kunne liste og lage. Legg ikke inn kall som overskriver
   eller sletter (`sjekk.sh` stopper det).
 - Rør ikke den gamle drengen `bitwarden` før etappe 4.
+- Leveringsskriptet skriver bare navn, mottaker og utfall. Les aldri
+  leverte filer under `secrets/` (sjekk lengde og rettigheter med `stat`).
+- `run/` og `data/` er utelatt fra Git og har 700.
 
 ## Websiden
 

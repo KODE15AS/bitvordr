@@ -5,3 +5,6 @@ target/
 frontend/node_modules/
 frontend/dist/
 handover/
+data/
+run/
+leverer/

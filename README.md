@@ -42,6 +42,35 @@ Lageret kan bare liste og lage. Det finnes ingen kode som overskriver eller
 sletter en hemmelighet: rotasjon lager en ny oppføring med samme navn, og
 den nyeste gjelder.
 
+## Levering
+
+«Lever» i flaten (`POST api/lever`) legger en ordre i køen: navn og mottaker,
+aldri verdi. Leveringsskriptet på verten (`leverer/leverer.py`) henter
+ordrene med verdiene over Unix-socketen `run/leverer.sock` (rettighetene 600 i en
+mappe med 700, ikke publisert på noe nett), skriver filene og kvitterer.
+Containeren har ikke skrivetilgang til `~/dev`.
+
+- Filene blir `~/dev/<drengr>/secrets/<service>/<TYPE>`, begge sidene av
+  paret, skrevet atomisk med rettighetene 600 i mapper med 700.
+- Skriptet leverer bare til roten av et Git-repo under `~/dev` der
+  `secrets/` er utelatt fra Git, og følger ikke symbolske lenker.
+- Delte hemmeligheter (`shared`) leveres til drengen som velges i flaten.
+- Kø og status ligger i `data/tilstand.json`, uten verdier. Flaten viser
+  *levert* med dato, og gult når en nyere versjon i Bitwarden ikke er levert.
+- Drengen monterer filene som Compose-secrets (`secrets:` med `file:`).
+  Filene eies av `cadify` med 600, så en container som kjører som en annen
+  bruker enn root eller 1000, når dem ikke.
+
+Skriptet kjører som systemtjeneste. Installeres én gang med sudo:
+
+```sh
+sudo cp ~/dev/bitvordr/leverer/bitvordr-leverer.service /etc/systemd/system/ \
+  && sudo systemctl daemon-reload && sudo systemctl enable --now bitvordr-leverer
+journalctl -u bitvordr-leverer -f   # bare navn, mottaker og utfall
+```
+
+Uten tjenesten kan køen tømmes for hånd: `python3 leverer/leverer.py en-gang`.
+
 ## Kjøre og sjekke
 
 ```sh
@@ -80,6 +109,9 @@ Alle svar er JSON. Feil er `{"feil": "…"}`.
 | `GET api/struktur` | begge | `{"drengir": [{"navn", "medlemmer"}], "tjenester": […]}` |
 | `GET api/oversikt` | full | `{"par": [par, …], "utenfor_standard"}` |
 | `POST api/lagre` | full | `{"lagret": [navn, …], "generert"}` |
+| `POST api/lever` | full | `{"ordre", "til"}`. Tar `{"consumer", "service", "par", "til"?}` |
+| `GET lever/ordrer?vent=` | socket | ordrene med verdiene, bare for leveringsskriptet |
+| `POST lever/kvitter` | socket | `{"id", "ok", "melding"?, "ider"}` |
 | `GET healthz` | begge | `Bitvordr lever.` |
 
 `POST api/lagre` krever headeren `X-Bitvordr: 1` og tar
@@ -90,6 +122,7 @@ er parets lesbare type (`USER`, `API-KEY`, `TOKEN-NAME`, `SECRET-NAME`,
 
 ## Backup
 
-Bitvordr har ikke eget volum og ingen data i containeren. Masterkopien er
-Bitwarden Secrets Manager. `.env` ligger utenfor Git, og tokenet har
+Bitvordr har ingen hemmeligheter på disk utenom tokenet. Masterkopien er
+Bitwarden Secrets Manager. `data/tilstand.json` har bare kø og
+leveringsstatus; går den tapt, leveres parene på nytt. `.env` ligger utenfor Git, og tokenet har
 masterkopi i Bitwarden.

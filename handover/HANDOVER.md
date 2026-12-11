@@ -185,15 +185,18 @@ eller slette.
 
 ### Etappe 2 — levering
 
-- [ ] Leveringsbestilling: «Lever» i UI-et (og `POST api/lever`) skriver en
-      ordre (navn og drengr, aldri verdi) i en kø Bitvordr eier
-- [ ] Leveringsskript på verten (systemd-tjeneste, ikke i containeren):
-      henter verdien fra Bitvordr over en lokal kanal bare skriptet når,
-      og skriver `~/dev/<drengr>/secrets/<service>/<TYPE>` atomisk med 600
+- [x] Leveringsbestilling: «Lever» i UI-et (og `POST api/lever`) skriver en
+      ordre (navn og drengr, aldri verdi) i en kø Bitvordr eier (Chat 1)
+- [x] Leveringsskript på verten (`leverer/leverer.py`): henter verdiene
+      over Unix-socketen `run/leverer.sock` og skriver
+      `~/dev/<drengr>/secrets/<service>/<TYPE>` atomisk med 600 (Chat 1).
+      Prøvd mot Bitwarden med prøveparet levert til `bitvordr`.
+- [ ] Systemtjenesten `bitvordr-leverer` installert (Jørn, sudo-linjen i
+      README)
 - [ ] Filrettigheter som fungerer når drengen kjører som en annen bruker
       enn `cadify`, uten å åpne filene for andre
-- [ ] Tilstanden *levert* (dato) i oversikten, og varsel når en nyere
-      versjon i Bitwarden ikke er levert
+- [x] Tilstanden *levert* (dato) i oversikten, og gult når en nyere
+      versjon i Bitwarden ikke er levert (Chat 1)
 - [ ] Prøving mot tjenesten etter levering: én liten prøver per tjeneste,
       bare svarkoden lagres
 - [ ] Første drengr flyttet fra `.env` til `secrets/`, med `secrets:` i

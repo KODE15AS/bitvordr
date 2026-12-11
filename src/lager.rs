@@ -20,6 +20,7 @@ use crate::navn::Navn;
 /// Én oppføring i lageret. Verdien er bare med når typen er lesbar.
 #[derive(Debug, Clone)]
 pub struct Oppforing {
+    pub id: Uuid,
     pub navn: String,
     pub opprettet: DateTime<Utc>,
     pub lesbar: Option<String>,
@@ -45,6 +46,15 @@ impl Lager {
         }
     }
 
+    /// Verdiene til oppføringene, for levering. Brukes bare av leverings-
+    /// kanalen.
+    pub async fn verdier(&self, ids: Vec<Uuid>) -> Result<Vec<(Uuid, Zeroizing<String>)>, String> {
+        match self {
+            Lager::Bitwarden(b) => b.verdier(ids).await,
+            Lager::Minne(m) => Ok(m.verdier(&ids)),
+        }
+    }
+
     pub async fn lag(&self, navn: &Navn, verdi: Zeroizing<String>) -> Result<(), String> {
         match self {
             Lager::Bitwarden(b) => b.lag(navn, verdi).await,
@@ -56,7 +66,7 @@ impl Lager {
     }
 }
 
-fn tolk_oppforing(navn: String, opprettet: DateTime<Utc>, mut verdi: String) -> Oppforing {
+fn tolk_oppforing(id: Uuid, navn: String, opprettet: DateTime<Utc>, mut verdi: String) -> Oppforing {
     let lesbar = match Navn::tolk(&navn) {
         Ok(n) if n.typ.er_lesbar() => Some(verdi),
         _ => {
@@ -64,7 +74,7 @@ fn tolk_oppforing(navn: String, opprettet: DateTime<Utc>, mut verdi: String) -> 
             None
         }
     };
-    Oppforing { navn, opprettet, lesbar }
+    Oppforing { id, navn, opprettet, lesbar }
 }
 
 pub struct Bitwarden {
@@ -133,7 +143,25 @@ impl Bitwarden {
             .into_iter()
             .map(|mut s| {
                 s.note.zeroize();
-                tolk_oppforing(s.key, s.creation_date, s.value)
+                tolk_oppforing(s.id, s.key, s.creation_date, s.value)
+            })
+            .collect())
+    }
+
+    async fn verdier(&self, ids: Vec<Uuid>) -> Result<Vec<(Uuid, Zeroizing<String>)>, String> {
+        let svar = self
+            .klient
+            .secrets()
+            .get_by_ids(SecretsGetRequest { ids })
+            .await
+            .map_err(|e| format!("Verdiene fra Bitwarden feilet: {e}"))?;
+        Ok(svar
+            .data
+            .into_iter()
+            .map(|mut s| {
+                s.note.zeroize();
+                s.key.zeroize();
+                (s.id, Zeroizing::new(std::mem::take(&mut s.value)))
             })
             .collect())
     }
@@ -162,7 +190,7 @@ impl Bitwarden {
 /// Prøvelageret. Holder verdiene i minnet slik Bitwarden ville gjort.
 #[derive(Default)]
 pub struct Minne {
-    oppforinger: Mutex<Vec<(String, DateTime<Utc>, Zeroizing<String>)>>,
+    oppforinger: Mutex<Vec<(Uuid, String, DateTime<Utc>, Zeroizing<String>)>>,
 }
 
 impl Minne {
@@ -171,7 +199,17 @@ impl Minne {
             .lock()
             .unwrap()
             .iter()
-            .map(|(n, t, v)| tolk_oppforing(n.clone(), *t, v.to_string()))
+            .map(|(id, n, t, v)| tolk_oppforing(*id, n.clone(), *t, v.to_string()))
+            .collect()
+    }
+
+    fn verdier(&self, ids: &[Uuid]) -> Vec<(Uuid, Zeroizing<String>)> {
+        self.oppforinger
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(id, ..)| ids.contains(id))
+            .map(|(id, _, _, v)| (*id, v.clone()))
             .collect()
     }
 
@@ -179,12 +217,12 @@ impl Minne {
         let mut liste = self.oppforinger.lock().unwrap();
         // Strengt stigende tider, så «nyeste gjelder» er entydig også i prøvene.
         let mut tid = Utc::now();
-        if let Some(siste) = liste.iter().map(|(_, t, _)| *t).max() {
+        if let Some(siste) = liste.iter().map(|(_, _, t, _)| *t).max() {
             if tid <= siste {
                 tid = siste + chrono::Duration::milliseconds(1);
             }
         }
-        liste.push((navn.to_string(), tid, verdi));
+        liste.push((Uuid::new_v4(), navn.to_string(), tid, verdi));
     }
 
     /// Bare for prøvene: verdien til den nyeste oppføringen med navnet.
@@ -193,9 +231,9 @@ impl Minne {
             .lock()
             .unwrap()
             .iter()
-            .filter(|(n, _, _)| n == navn)
-            .max_by_key(|(_, t, _)| *t)
-            .map(|(_, _, v)| v.to_string())
+            .filter(|(_, n, _, _)| n == navn)
+            .max_by_key(|(_, _, t, _)| *t)
+            .map(|(_, _, _, v)| v.to_string())
     }
 
     pub fn antall(&self) -> usize {

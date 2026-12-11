@@ -184,7 +184,7 @@
                     </thead>
                     <tbody>
                       {#each liste as p (`${p.consumer}/${p.service}/${p.lesbar_type}`)}
-                        <ParRad par={p} {vis} onroter={roter} />
+                        <ParRad par={p} {vis} onroter={roter} onendret={last} />
                       {/each}
                     </tbody>
                   </table>

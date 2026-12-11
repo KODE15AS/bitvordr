@@ -9,6 +9,15 @@ export type Par = {
   hemmelig_type: string
   lesbar: Side | null
   hemmelig: Side | null
+  leveringer: Levering[]
+}
+
+export type Levering = {
+  til: string
+  tilstand: 'levert' | 'i_ko' | 'feilet'
+  tid: string | null
+  gjeldende: boolean
+  melding?: string
 }
 
 export type Oversikt = { par: Par[]; utenfor_standard: number }

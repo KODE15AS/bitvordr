@@ -2,12 +2,17 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use bitvordr::lager::{Bitwarden, Lager, Minne};
+use bitvordr::levering::Levering;
 use bitvordr::{Modus, Tilstand, app};
 use tracing_subscriber::EnvFilter;
 use zeroize::Zeroizing;
 
 /// Tilgangstokenet leveres som Compose-secret, aldri som miljøvariabel.
 const TOKEN_FIL: &str = "/run/secrets/bws_token";
+/// Kø og leveringsstatus, uten verdier.
+const TILSTAND_FIL: &str = "/data/tilstand.json";
+/// Leveringsskriptet på verten. Mappen er montert fra verten med 700.
+const LEVERER_SOCKET: &str = "/run/bitvordr/leverer.sock";
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -49,11 +54,22 @@ async fn koble() -> Result<Lager, String> {
 
 async fn tjener() -> ExitCode {
     let prove = std::env::var("LAGER").as_deref() == Ok("minne");
+    let levering = if prove {
+        Levering::i_minnet()
+    } else {
+        match Levering::fra_fil(TILSTAND_FIL.into()) {
+            Ok(l) => l,
+            Err(e) => {
+                tracing::error!("{e}");
+                return ExitCode::from(1);
+            }
+        }
+    };
     let tilstand = if prove {
         tracing::warn!("LAGER=minne: prøvelager i minnet. Ingenting lagres i Bitwarden.");
-        Tilstand::ny(Ok(Lager::Minne(Minne::default())))
+        Tilstand::med_levering(Ok(Lager::Minne(Minne::default())), levering)
     } else {
-        Tilstand::ny(Err("Kobler til Bitwarden.".into()))
+        Tilstand::med_levering(Err("Kobler til Bitwarden.".into()), levering)
     };
 
     if !prove {
@@ -89,12 +105,44 @@ async fn tjener() -> ExitCode {
     };
     tracing::info!("Lytter på 8000 (les) og 8001 (full).");
 
+    let leverer = match leverer_socket() {
+        Ok(Some(l)) => {
+            tracing::info!("Leveringskanalen: {LEVERER_SOCKET}.");
+            let app = app(tilstand.clone(), Modus::Leverer);
+            Some(tokio::spawn(async move { axum::serve(l, app).with_graceful_shutdown(stopp()).await }))
+        }
+        Ok(None) => {
+            tracing::warn!("Fant ikke mappen til {LEVERER_SOCKET}. Levering er av.");
+            None
+        }
+        Err(e) => {
+            tracing::error!("{e}");
+            return ExitCode::from(1);
+        }
+    };
+
     let les = axum::serve(les, app(tilstand.clone(), Modus::Les)).with_graceful_shutdown(stopp());
     let full = axum::serve(full, app(tilstand, Modus::Full)).with_graceful_shutdown(stopp());
-    match tokio::try_join!(les.into_future(), full.into_future()) {
+    let svar = tokio::try_join!(les.into_future(), full.into_future());
+    if let Some(l) = leverer {
+        let _ = l.await;
+    }
+    match svar {
         Ok(_) => ExitCode::SUCCESS,
         Err(_) => ExitCode::from(1),
     }
+}
+
+fn leverer_socket() -> Result<Option<tokio::net::UnixListener>, String> {
+    use std::os::unix::fs::PermissionsExt;
+    let sti = std::path::Path::new(LEVERER_SOCKET);
+    if !sti.parent().is_some_and(|d| d.is_dir()) {
+        return Ok(None);
+    }
+    let _ = std::fs::remove_file(sti);
+    let l = tokio::net::UnixListener::bind(sti).map_err(|e| format!("Kunne ikke lage {LEVERER_SOCKET}: {e}"))?;
+    std::fs::set_permissions(sti, std::fs::Permissions::from_mode(0o600)).map_err(|e| e.to_string())?;
+    Ok(Some(l))
 }
 
 async fn stopp() {

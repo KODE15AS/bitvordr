@@ -57,6 +57,10 @@ statisk() {
   if grep -rnE '\.(update|delete)\(' src; then
     echo "Kode som overskriver eller sletter i lageret."; feil=1
   fi
+  git check-ignore -q data/x && git check-ignore -q run/x || { echo "data/ eller run/ er ikke utelatt fra Git."; feil=1; }
+  if grep -nE 'print\(.*verdi' leverer/leverer.py; then
+    echo "leverer.py skriver ut en verdi."; feil=1
+  fi
   [ "$(grep -m1 '^## ' README.md)" = "## Lenker" ] || { echo "README.md: «## Lenker» må være første ##-overskrift."; feil=1; }
   return $feil
 }
@@ -64,6 +68,10 @@ statisk() {
 echo "== Statiske prøver"
 statisk >"$LOGG" 2>&1 || rod "de statiske prøvene feilet."
 echo "Statiske prøver: i orden."
+
+echo "== Leveringsskriptet (python3 -m unittest)"
+(cd leverer && python3 -m unittest -q test_leverer) >"$LOGG" 2>&1 || rod "prøvene til leverer.py feiler."
+grep -E '^Ran ' "$LOGG" || true
 
 echo "== Bygger (svelte-check, vitest, Vite og Rust)"
 docker build --progress=plain --target prove -t "$BILDE" . >"$LOGG" 2>&1 \

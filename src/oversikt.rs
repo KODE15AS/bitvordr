@@ -10,6 +10,9 @@ use crate::navn::{Navn, Type};
 
 #[derive(Debug, Serialize, PartialEq)]
 pub struct Side {
+    /// Oppføringen som gjelder. Vises ikke.
+    #[serde(skip)]
+    pub id: uuid::Uuid,
     /// Den lesbare verdien. Er aldri med for den hemmelige siden.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub verdi: Option<String>,
@@ -26,6 +29,26 @@ pub struct Par {
     pub hemmelig_type: &'static str,
     pub lesbar: Option<Side>,
     pub hemmelig: Option<Side>,
+    /// Fylles ut av API-et fra leveringsstatusen.
+    pub leveringer: Vec<Leveringsstatus>,
+}
+
+#[derive(Debug, Serialize, PartialEq)]
+pub struct Leveringsstatus {
+    pub til: String,
+    /// `levert`, `i_ko` eller `feilet`.
+    pub tilstand: &'static str,
+    pub tid: Option<DateTime<Utc>>,
+    /// Det som er levert, er den nyeste versjonen av begge sidene.
+    pub gjeldende: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub melding: Option<String>,
+}
+
+impl Par {
+    pub fn nyeste_ider(&self) -> Vec<uuid::Uuid> {
+        [&self.lesbar, &self.hemmelig].iter().filter_map(|s| s.as_ref().map(|s| s.id)).collect()
+    }
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -61,6 +84,7 @@ pub fn lag(oppforinger: &[Oppforing]) -> Oversikt {
         let liste = per_navn.get(navn)?;
         let nyeste = liste.iter().max_by_key(|o| o.opprettet)?;
         Some(Side {
+            id: nyeste.id,
             verdi: if navn.typ.er_lesbar() { nyeste.lesbar.clone() } else { None },
             opprettet: nyeste.opprettet,
             versjoner: liste.len(),
@@ -82,6 +106,7 @@ pub fn lag(oppforinger: &[Oppforing]) -> Oversikt {
                 hemmelig_type: hemmelig.typ.som_str(),
                 lesbar: side(&lesbart),
                 hemmelig: side(&hemmelig),
+                leveringer: Vec::new(),
                 consumer,
                 service,
             }
@@ -112,6 +137,7 @@ mod prover {
 
     fn o(navn: &str, sek: i64, lesbar: Option<&str>) -> Oppforing {
         Oppforing {
+            id: uuid::Uuid::new_v4(),
             navn: navn.into(),
             opprettet: Utc.timestamp_opt(sek, 0).unwrap(),
             lesbar: lesbar.map(String::from),

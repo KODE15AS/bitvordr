@@ -128,6 +128,19 @@
 .bv-tabell tr.bv-ufullstendig td:first-child { box-shadow: inset 3px 0 0 var(--k15-signal-gul); }
 .bv-tabell .k15-btn { padding: 4px 14px; }
 .bv-hoyre { text-align: right; }
+.bv-knapper { white-space: nowrap; }
+.bv-knapper .k15-btn + .k15-btn { margin-left: 6px; }
+.bv-leveringer { display: flex; flex-wrap: wrap; gap: 4px; }
+.bv-til {
+  width: 110px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--k15-tekst);
+  border: 1px solid var(--k15-linje);
+  border-radius: 8px;
+  padding: 3px 8px;
+  margin-right: 6px;
+}
 .bv-lesbar { margin-left: 8px; }
 
 .bv-liste { margin: 0; padding-left: 18px; color: var(--k15-tekst); }

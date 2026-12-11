@@ -1,6 +1,6 @@
 // Navnestandarden <consumer>/<service>/<TYPE>. Fasit er src/navn.rs.
 
-import type { Par } from './typer'
+import type { Levering, Par } from './typer'
 
 export const PAR: ReadonlyArray<readonly [string, string]> = [
   ['USER', 'PASS'],
@@ -92,4 +92,11 @@ export function antall(n: number, entall: string, flertall: string): string {
 export function dato(iso: string): string {
   const d = new Date(iso)
   return d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+export function leveringsmerke(l: Levering): { tekst: string; klasse: string } {
+  if (l.tilstand === 'i_ko') return { tekst: 'I kø', klasse: '' }
+  if (l.tilstand === 'feilet') return { tekst: `Ikke levert: ${l.melding ?? 'ukjent feil.'}`, klasse: 'bv-gul' }
+  if (!l.gjeldende) return { tekst: 'Ny versjon ikke levert', klasse: 'bv-gul' }
+  return { tekst: `Levert ${l.tid ? dato(l.tid) : ''}`.trim(), klasse: 'bv-gronn' }
 }

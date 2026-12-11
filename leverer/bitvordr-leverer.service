@@ -1,0 +1,17 @@
+[Unit]
+Description=Bitvordr: leverer hemmeligheter som filer til drengene
+After=docker.service
+Wants=docker.service
+
+[Service]
+User=cadify
+Group=cadify
+ExecStart=/usr/bin/python3 /home/cadify/dev/bitvordr/leverer/leverer.py
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
