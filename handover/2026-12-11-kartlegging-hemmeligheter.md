@@ -42,8 +42,11 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 - [ ] **studio**: llm (`LLM_API_KEY`), github-app (`GITHUB_APP_ID` + nøkkelfil), `K15S_TOKEN_SECRET`, turn (`TURN_PASSORD`), opper (`OPPER_MANAGEMENT_KEY`)
 - [ ] **studio15/kontroll-server**: github-app (`~/.config/studio15/github-app.pem`, `deploy-keys/`), litellm (`LITELLM_MASTER_KEY`), `INTERN_NOKKEL`, database (`DB_PASSORD`)
 - [ ] **studio15/proxy**: anthropic (`ANTHROPIC_API_KEY`), litellm (`LITELLM_MASTER_KEY`), database (`LLM_DB_PASSORD`)
-- [ ] **studio15-light**: anthropic (`ANTHROPIC_API_KEY`), litellm (`LITELLM_MASTER_KEY`), github-app (`GITHUB_APP_ID` + nøkkelfil), `S15L_TOKEN_SECRET`, turn (`TURN_PASSORD`)
-- [ ] **ravnkodr**: github-app (`GITHUB_APP_ID`), opper (`secrets/opper_api_key`)
+- [ ] **studio15-light** (AVVIKLET 07.11.2026, flyttes ikke; se opprydding): anthropic (`ANTHROPIC_API_KEY`), litellm (`LITELLM_MASTER_KEY`), github-app (`GITHUB_APP_ID` + nøkkelfil), `S15L_TOKEN_SECRET`, turn (`TURN_PASSORD`)
+- [x] **ravnkodr**: github-app (`GITHUB_APP_ID`), opper (`secrets/opper_api_key`).
+      Flyttet 11.12.2026 (ravnkodr `5f69eae`): `shared/opper` (samme nøkkel som `LLM_API_KEY` i cadifai)
+      og `shared/github-kode15-raven-git` (KEY-NAME = App ID, KEY-FILE = nøkkelen; samme app som
+      raven-platform). Prøvd: GitHub-token laget, Opper 200.
 
 ### Runde 4: infrastruktur
 
