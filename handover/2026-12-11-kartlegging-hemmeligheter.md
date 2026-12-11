@@ -27,9 +27,14 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 
 ### Runde 2: økonomi og e-post
 
-- [ ] **regnskapssjef**: fiken (`FIKEN_API_TOKEN`), inexchange (`INEXCHANGE_API_KEY`, `INEXCHANGE_WEBHOOK_SECRET`), nokkel (`NOKKEL_API_TOKEN`).
-      `NOKKEL_API_TOKEN` ligger alt i Bitvordr som `shared/regnskapssjef-nokkel`; lever den med `til: regnskapssjef`.
-- [ ] **epost**: imap/smtp (`EPOST_PASSORD_REGNSKAP`, `EPOST_PASSORD_FIKEN_API`)
+- [x] **regnskapssjef**: fiken (`FIKEN_API_TOKEN`), inexchange (`INEXCHANGE_API_KEY`, `INEXCHANGE_WEBHOOK_SECRET`), nokkel (`NOKKEL_API_TOKEN`).
+      Flyttet 11.12.2026 (regnskapssjef `5a6a321`): `regnskapssjef/fiken`, `shared/regnskapssjef-nokkel`.
+      Fiken-tokenet brukes av skriptene på verten (cron), som leser `secrets/` via `felles.env()`;
+      bare nokkel-tokenet går inn i containeren. InExchange-nøklene er tomme, ingenting å flytte.
+      Prøvd: Fiken 200, person-API 200/401, utføreren startet uten feil.
+- [x] **epost**: imap/smtp (`EPOST_PASSORD_REGNSKAP`, `EPOST_PASSORD_FIKEN_API`).
+      Flyttet 11.12.2026 (epost `e62bd89`): `epost/regnskap` og `epost/fiken-api` (USER/PASS).
+      Passordene er også fjernet fra dubletten `app/.env`. Begge postboksene logger inn (200).
 
 ### Runde 3: studio-familien
 
@@ -54,6 +59,15 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 - [ ] **raven-project-c-masskette**: zoo (`ZOO_API_TOKEN`)
 - [ ] **raven-project-d-stackup**: zoo (`ZOO_API_TOKEN`)
 - [ ] **elduro**: `ELDURO_DB_URL`, sjekk først om den inneholder passord
+
+## Lærdom ved flytting
+
+- Verdier i `.env` kan stå i anførselstegn. Compose fjerner dem, så de skal
+  ikke med inn i Bitwarden. Passordet til `epost/regnskap` fikk dem med og
+  ble rettet med en ny versjon 11.12.2026 (den gamle versjonen med
+  anførselstegn ligger igjen i Bitwarden og kan slettes).
+- Sammenlign alltid leverte filer med verdien drengen faktisk brukte, og prøv
+  innlogging mot tjenesten før `.env`-linjen regnes som ferdig.
 
 ## Delte hemmeligheter (lagres én gang, leveres til flere)
 
