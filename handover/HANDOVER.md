@@ -176,8 +176,12 @@ eller slette.
 - [x] `tailscale serve` på 8447 til `127.0.0.1:8502` (Chat 1)
 - [x] Lesende port for gatewayen på `10.5.0.22:8505`, prøvd fra
       `web-gateway` (Chat 1)
-- [ ] `bitvordr.kode15.app` i lesemodus: bestilt hos Sikkerhetssjefen
-      (A-post i `deploi-dns`, blokk i `web-gateway`)
+- [x] `bitvordr.kode15.app` i lesemodus, levert av Sikkerhetssjefen
+      (`2026-12-11-peker-fra-sikkerhetssjef.md`) og verifisert (Chat 1)
+- [x] Bitvordr i Drengr-menyen på startsiden kode15.app (KODE15AS
+      `6c65cbe`)
+- [ ] Før skrivemodus flyttes ut av Tailscale (etappe 5): meld fra til
+      Sikkerhetssjefen, som vurderer lesemodus-blokken på nytt
 
 ### Etappe 2 — levering
 
@@ -248,8 +252,6 @@ eller slette.
 - «Agenten kan aldri lese» håndheves ikke av rettigheter: leverte filer og
   `.env` eies av `cadify`, samme bruker som agentene kjører som (norm
   «bestilling»: kapabilitet, ikke konvensjon).
-- Skal den offentlige lesemodusen vise strukturen i det hele tatt? Listen
-  over drenger og tjenester er et kart over hva som har hemmeligheter.
 - Sammenleggbar gruppe, tett tabell, statusmerke og skrivefelt ligger
   foreløpig i `frontend/src/stil.css` og skal inn i `webprofil-kode15`.
 - Laging og rotasjon skal journalføres (norm «journalføring»), med navn og

@@ -11,11 +11,11 @@ og leverer dem som filer til drengene. Bitvordr viser aldri en verdi.
 |---|---|---|
 | GitHub-repo | 🔒 | https://github.com/KODE15AS/bitvordr |
 | Web-UI (full, skriving) | 🔒 | https://cadify104raven.tail14de1b.ts.net:8447 (Tailscale), og http://127.0.0.1:8502 på raven |
-| Web-UI (lesemodus) | 🌐 | https://bitvordr.kode15.app (bestilt: A-post og gateway-blokk), upstream `10.5.0.22:8505` |
+| Web-UI (lesemodus) | 👁 Lesemodus på web | https://bitvordr.kode15.app (upstream `10.5.0.22:8505`) |
 | Healthcheck | 🔒 | `docker exec bitvordr bitvordr helse` |
 | Bitwarden Secrets Manager | 🔒 | https://vault.bitwarden.com (organisasjon KODE15, «Prosjekt Bitvordr») |
 
-🌐 = internett · 🔒 = internt (Tailscale eller verten)
+🌐 = internett · 👁 = lesemodus på web · 🔒 = internt (Tailscale eller verten)
 
 ## Hva dette er
 
