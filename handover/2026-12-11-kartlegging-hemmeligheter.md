@@ -17,7 +17,7 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
       `DATABASE_URL` og settes inn fra fil. SMS ikke prøvesendt.
 - [x] **nokkel**: gatewayapi (`GATEWAYAPI_TOKEN`), regnskapssjef (`REGNSKAPSSJEF_API_TOKEN`), hendelser (`HENDELSER_TOKEN`).
       Flyttet 11.12.2026 (nokkel `3ac0571`): `shared/gatewayapi`, `shared/regnskapssjef-nokkel`,
-      `nokkel/hendelser`. Hendelser 200/401 og synk mot regnskapssjef prøvd.
+      `nokkel/hendelser`. Hendelser 200/401 og synk mot regnskapssjef prøvd. Jørn prøvde 11.12.2026: SMS kom, mobil registrert, port åpnet.
 - [x] **kodelader**: nexi (`NEXI_SECRET_KEY`, `NEXI_CHECKOUT_KEY`), vipps (`VIPPS_CLIENT_ID`, `VIPPS_CLIENT_SECRET`, `VIPPS_SUBSCRIPTION_KEY`, `VIPPS_WEBHOOK_SECRET`), webhook (`WEBHOOK_AUTH`), gatewayapi (`GATEWAYAPI_TOKEN`).
       Flyttet 11.12.2026 (kodelader `4c0fd8b`): `kodelader/nexi` (API-KEY/API-SECRET),
       `kodelader/vipps` (API-KEY/API-SECRET), `kodelader/vipps-subscription`, `kodelader/vipps-webhook`,
