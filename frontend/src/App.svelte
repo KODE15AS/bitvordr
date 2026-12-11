@@ -50,7 +50,9 @@
 </script>
 
 <header class="k15-header">
-  <img class="k15-logo" src="kode15-app-logo.png" alt="KODE15.app" />
+  <a href="https://kode15.app" aria-label="Til startsiden kode15.app">
+    <img class="k15-logo" src="kode15-app-logo.png" alt="KODE15.app" />
+  </a>
 </header>
 
 <main class="bv-side">
@@ -60,12 +62,32 @@
     <span class="naa" aria-current="page">Bitvordr</span>
   </nav>
 
-  <span class="k15-kicker">Hemmeligheter</span>
-  <h1>Bitvordr</h1>
-  <p class="bv-ingress">
-    Masterkopien ligger i Bitwarden Secrets Manager. Bitvordr legger hemmeligheter inn der, viser navnene og leverer
-    dem til drengene. Verdiene vises aldri.
-  </p>
+  <section class="bv-helt">
+    <span class="k15-kicker">Drengr · Hemmeligheter</span>
+    <h1>Bitvordr</h1>
+    <p class="bv-helt-linje">Verdien går inn. Den kommer aldri ut igjen på skjermen.</p>
+
+    <img class="bv-helt-bilde" src="bitvordr.jpg" alt="Bitvordr: en hvelvdør med runer og KODE15-ruten i midten" />
+
+    <p class="bv-helt-ingress">
+      Masterkopien ligger i Bitwarden Secrets Manager, utenfor raven. Bitvordr legger hemmeligheter inn der, viser
+      navnene og leverer verdiene som filer til drengene.
+    </p>
+    <ol class="bv-steg">
+      <li>
+        <span class="k15-nummer">01 · Inn</span>
+        <p>Lim inn verdien, eller la Bitvordr generere den. Den lagres i Bitwarden og vises aldri igjen.</p>
+      </li>
+      <li>
+        <span class="k15-nummer">02 · Oversikt</span>
+        <p>Navnene vises per drengr og tjeneste, med dato og reserver. Et ufullstendig par markeres gult.</p>
+      </li>
+      <li>
+        <span class="k15-nummer">03 · Ut</span>
+        <p>Bitvordr leverer verdien som fil til drengen og prøver den mot tjenesten.</p>
+      </li>
+    </ol>
+  </section>
 
   {#if modus}
     <p class="bv-status">

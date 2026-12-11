@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alleNavn, antall, erLedd, grupper, makker, mangler, navn } from './navn'
+import { alleNavn, antall, erLedd, forhandsvis, grupper, makker, mangler, navn, PAR, TYPEINFO } from './navn'
 import type { Par } from './typer'
 
 const side = { opprettet: '2026-12-11T12:00:00Z', versjoner: 1 }
@@ -14,6 +14,19 @@ describe('navn', () => {
   it('bygger navnet også før feltene er fylt ut', () => {
     expect(navn('web-gateway', 'tailscale', 'TOKEN-VALUE')).toBe('web-gateway/tailscale/TOKEN-VALUE')
     expect(navn('', '', 'USER')).toBe('<consumer>/<service>/USER')
+  })
+
+  it('viser eksempelverdiene i navnet til feltene er fylt ut', () => {
+    expect(forhandsvis('', '', 'TOKEN-VALUE').map((l) => l.tekst).join('/')).toBe('kontakter/postgres-raven/TOKEN-VALUE')
+    expect(forhandsvis('', '', 'USER').map((l) => l.eksempel)).toEqual([true, true, false])
+    expect(forhandsvis('nokkel', '', 'USER').map((l) => l.eksempel)).toEqual([false, true, false])
+  })
+
+  it('beskriver alle fem parene', () => {
+    for (const [l, h] of PAR) {
+      expect(TYPEINFO[l].beskrivelse).toContain(l)
+      expect(TYPEINFO[l].beskrivelse).toContain(h)
+    }
   })
 
   it('kjenner parene', () => {

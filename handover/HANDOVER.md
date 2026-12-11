@@ -155,8 +155,11 @@ eller slette.
 - [x] «Prosjekt Bitvordr» laget i Secrets Manager av Jørn (11.12.2026).
       Prosjekt-ID og maskinkontoens tilgang til prosjektet sjekkes i
       etappe 1.
-- [ ] **Tilgangstokenet til «Raven API» byttes** når Bitvordr er i drift
-      (Jørn 11.12.2026, se Hendelser)
+- [x] Nytt tilgangstoken til «Raven API» laget av Jørn direkte i Bitwarden
+      og overført med hent-flyten (Chat 1). Det er ikke kompromittert og
+      brukes permanent.
+- [ ] Det lekkede tokenet fra oppstartsdokumentet tilbakekalles i
+      Bitwarden (Jørn), om det ikke alt er gjort
 
 ### Etappe 1 — grunnmur
 
@@ -175,9 +178,20 @@ eller slette.
 
 ### Etappe 2 — levering
 
-- [ ] Leveringsskript på verten og «Lever»-knappen
-- [ ] Prøving mot tjenesten etter levering
-- [ ] Første drengr flyttet fra `.env` til `secrets/`
+- [ ] Leveringsbestilling: «Lever» i UI-et (og `POST api/lever`) skriver en
+      ordre (navn og drengr, aldri verdi) i en kø Bitvordr eier
+- [ ] Leveringsskript på verten (systemd-tjeneste, ikke i containeren):
+      henter verdien fra Bitvordr over en lokal kanal bare skriptet når,
+      og skriver `~/dev/<drengr>/secrets/<service>/<TYPE>` atomisk med 600
+- [ ] Filrettigheter som fungerer når drengen kjører som en annen bruker
+      enn `cadify`, uten å åpne filene for andre
+- [ ] Tilstanden *levert* (dato) i oversikten, og varsel når en nyere
+      versjon i Bitwarden ikke er levert
+- [ ] Prøving mot tjenesten etter levering: én liten prøver per tjeneste,
+      bare svarkoden lagres
+- [ ] Første drengr flyttet fra `.env` til `secrets/`, med `secrets:` i
+      dens compose, og `.env`-linjen fjernet
+- [ ] Journalføring av levering og prøving (navn og kvittering)
 
 ### Etappe 3 — agentveien
 
@@ -214,8 +228,8 @@ eller slette.
   `read_only`, for Compose kopierer slike secrets inn i containeren.
   Containeren kjører som 65534, uten Linux-rettigheter og med
   `no-new-privileges`.
-- **Bitvordrs eget token** brukes under utviklingen selv om det er lekket
-  (Jørn 11.12.2026), og byttes når Bitvordr er klar og sikker.
+- **Bitvordrs eget token** er nytt, laget direkte i Bitwarden og overført
+  med `hent.py` (Jørn 11.12.2026). Det brukes permanent.
 
 ## Åpne spørsmål
 
@@ -244,3 +258,6 @@ eller slette.
   skal slettes. Jørn besluttet samme dag at byttet tas når Bitvordr er i
   drift. Til da er risikoen akseptert, og det lekkede tokenet brukes i
   utviklingen.
+- **11.12.2026 (Chat 1):** Jørn laget et nytt token direkte i Bitwarden og
+  overførte det med hent-flyten. Det lekkede tokenet er ikke i bruk på
+  raven.

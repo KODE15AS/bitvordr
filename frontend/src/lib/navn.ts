@@ -10,6 +10,43 @@ export const PAR: ReadonlyArray<readonly [string, string]> = [
   ['KEY-NAME', 'KEY-FILE'],
 ]
 
+/** Eksempelverdiene i tomme felt. De vises også i navnet til feltene er fylt ut. */
+export const EKSEMPEL = { consumer: 'kontakter', service: 'postgres-raven' }
+
+type Typeinfo = { lesbar: string; beskrivelse: string }
+
+export const TYPEINFO: Record<string, Typeinfo> = {
+  USER: {
+    lesbar: 'kontakter',
+    beskrivelse: 'Brukernavn og passord. USER er brukernavnet og vises i oversikten. PASS er passordet og vises aldri. Eksempel: en databasebruker i postgres.',
+  },
+  'API-KEY': {
+    lesbar: 'nokkel-prod',
+    beskrivelse: 'Nøkkel-ID og nøkkelhemmelighet fra et API. API-KEY er ID-en og vises. API-SECRET er hemmeligheten og vises aldri. Eksempel: Opper eller Fiken.',
+  },
+  'TOKEN-NAME': {
+    lesbar: 'gateway-raven',
+    beskrivelse: 'Et navngitt token. TOKEN-NAME er navnet tokenet har hos tjenesten. TOKEN-VALUE er selve tokenet og vises aldri. Eksempel: Tailscale eller GatewayAPI.',
+  },
+  'SECRET-NAME': {
+    lesbar: 'webhook-fiken',
+    beskrivelse: 'Alt annet med én verdi: webhook-hemmelighet, databasestreng eller passord uten bruker. SECRET-NAME sier hva det er. SECRET-VALUE vises aldri.',
+  },
+  'KEY-NAME': {
+    lesbar: 'github-app',
+    beskrivelse: 'Nøkkelfiler: PEM til en GitHub-app, SSH-nøkkel eller sertifikat. KEY-NAME er navnet på nøkkelen. KEY-FILE er hele filinnholdet. Kan ikke genereres.',
+  },
+}
+
+/** Leddene i navnet, med eksempelverdi der feltet er tomt. */
+export function forhandsvis(consumer: string, service: string, typ: string) {
+  return [
+    { tekst: consumer || EKSEMPEL.consumer, eksempel: !consumer },
+    { tekst: service || EKSEMPEL.service, eksempel: !service },
+    { tekst: typ, eksempel: false },
+  ]
+}
+
 export function makker(lesbar: string): string {
   return PAR.find(([l]) => l === lesbar)?.[1] ?? ''
 }

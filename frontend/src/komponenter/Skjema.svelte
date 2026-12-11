@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { api, ApiFeil } from '../lib/api'
-  import { erLedd, makker, navn, PAR } from '../lib/navn'
+  import { EKSEMPEL, erLedd, forhandsvis, makker, PAR, TYPEINFO } from '../lib/navn'
   import type { Lagret } from '../lib/typer'
 
   type Props = {
@@ -26,6 +26,7 @@
 
   const hemmelig = $derived(makker(p))
   const erFil = $derived(hemmelig === 'KEY-FILE')
+  const info = $derived(TYPEINFO[p])
   const gyldig = $derived(erLedd(c) && erLedd(s) && (roter || lesbar.trim() !== '') && (generer || verdi.trim() !== ''))
 
   $effect(() => {
@@ -72,12 +73,23 @@
   <div class="bv-felter">
     <label>
       <span>Drengr</span>
-      <input bind:value={c} placeholder="kontakter" spellcheck="false" autocapitalize="off" readonly={roter} />
+      <input bind:value={c} placeholder={EKSEMPEL.consumer} spellcheck="false" autocapitalize="off" readonly={roter} />
     </label>
     <label>
       <span>Tjeneste</span>
-      <input bind:value={s} placeholder="postgres-raven" spellcheck="false" autocapitalize="off" readonly={roter} />
+      <input bind:value={s} placeholder={EKSEMPEL.service} spellcheck="false" autocapitalize="off" readonly={roter} />
     </label>
+  </div>
+
+  <div class="bv-navn" aria-label="Navnene som lagres">
+    {#each [p, hemmelig] as typ (typ)}
+      <code>
+        {#each forhandsvis(c, s, typ) as ledd, i (i)}{#if i > 0}<span class="bv-skille">/</span>{/if}<span
+            class:bv-eksempel={ledd.eksempel}
+            class:bv-type={i === 2}>{ledd.tekst}</span
+          >{/each}
+      </code>
+    {/each}
   </div>
 
   <div class="bv-typer" role="group" aria-label="Type">
@@ -92,14 +104,11 @@
     {/each}
   </div>
 
-  <p class="bv-navn">
-    <code>{navn(c, s, p)}</code><br />
-    <code>{navn(c, s, hemmelig)}</code>
-  </p>
+  <p class="bv-typeinfo" aria-live="polite">{info.beskrivelse}</p>
 
   <label>
     <span>{p}{roter ? ' (tomt: behold det som ligger der)' : ''}</span>
-    <input bind:value={lesbar} spellcheck="false" autocapitalize="off" />
+    <input bind:value={lesbar} placeholder={info.lesbar} spellcheck="false" autocapitalize="off" />
   </label>
 
   <label>
