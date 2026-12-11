@@ -11,7 +11,10 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 
 ### Runde 1: GatewayAPI-trioen
 
-- [ ] **kontakter**: postgres (`DATABASE_URL`), gatewayapi (`GATEWAYAPI_TOKEN`), intern (`TJENESTE_TOKEN`)
+- [x] **kontakter**: postgres (`DATABASE_URL`), gatewayapi (`GATEWAYAPI_TOKEN`), intern (`TJENESTE_TOKEN`).
+      Flyttet 11.12.2026 (kontakter `e2b298e`, `8e0f56b`): `kontakter/postgres/USER+PASS`,
+      `kontakter/gatewayapi/TOKEN-*`, `kontakter/tjeneste/TOKEN-*`. Passordet er tatt ut av
+      `DATABASE_URL` og settes inn fra fil. SMS ikke prøvesendt.
 - [ ] **nokkel**: gatewayapi (`GATEWAYAPI_TOKEN`), regnskapssjef (`REGNSKAPSSJEF_API_TOKEN`), hendelser (`HENDELSER_TOKEN`)
 - [ ] **kodelader**: nexi (`NEXI_SECRET_KEY`, `NEXI_CHECKOUT_KEY`), vipps (`VIPPS_CLIENT_ID`, `VIPPS_CLIENT_SECRET`, `VIPPS_SUBSCRIPTION_KEY`, `VIPPS_WEBHOOK_SECRET`), webhook (`WEBHOOK_AUTH`), gatewayapi (`GATEWAYAPI_TOKEN`)
 
@@ -48,7 +51,10 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 
 Om verdiene faktisk er like, sjekkes par for par.
 
-- GatewayAPI: kontakter, nokkel, kodelader
+- GatewayAPI: nokkel og kodelader har samme token. Kontakter har sitt eget
+  (sjekket med hash 11.12.2026), og det er lagret for seg.
+- Databasepassordet til kontakter ligger også i `postgres/secrets/kontakter.env`.
+  Avgjøres i runde 4: postgres bør lese `kontakter/postgres/PASS` i stedet.
 - ZOO: raven-project-a, -c, -d
 - LiteLLM master og Anthropic: studio15 (kontroll-server, proxy), studio15-light
 - LLM-nøkkel, TURN-passord, Opper: cadifai, studio (TURN også studio15-light)
