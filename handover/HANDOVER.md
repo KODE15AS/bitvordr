@@ -1,0 +1,206 @@
+# Handover — Bitvordr
+
+Levende dokument etter norm «handover» (`raven-platform/README.md`):
+spesifikasjonen vi bygger etter, med avhuking etter hvert som punktene
+leveres.
+
+Grunnlag: Jørns «2026-12-10 Oppstart full Bitvordr drengr Rev 0» og
+MythBusters-gjennomgangen av den i Chat 0 (11.12.2026). Der dokumentet og
+denne fila er uenige, gjelder denne fila.
+
+## Hva dette er
+
+Bitvordr eier veien en hemmelighet går fra tjenesten den kommer fra, til
+drengen som bruker den. Masterkopien ligger i **Bitwarden Secrets Manager**,
+utenfor raven. Bitvordr legger hemmeligheter inn der, gir oversikt over
+dem, og leverer dem som filer til drengene. Bitvordr viser aldri en verdi.
+
+Bitvordr erstatter drengen `bitwarden` (Vaultwarden og et Next.js-panel),
+som ble bygget på feil premiss: et selvhostet menneske-hvelv på den samme
+serveren det skal gjenreise.
+
+## Beslutninger (Jørn, 11.12.2026)
+
+1. **Masterkopi i Bitwarden Secrets Manager.** Organisasjon `KODE15`,
+   prosjekt **«Prosjekt Bitvordr»**, maskinkonto «Raven API». Gratisplanen
+   gir tre prosjekter og tre maskinkontoer, så alle hemmelighetene til
+   Bitvordr ligger i dette ene prosjektet. Bitvordr bruker én maskinkonto;
+   én holdes av til Ravto og én i reserve.
+2. **Bare Bitvordr har tilgangstokenet.** Ingen andre drenger eller agenter
+   snakker med Secrets Manager.
+3. **Én hemmelighet tilhører én drengr.** Unntak bare når tjenesten tillater
+   ett token eller én bruker totalt. Da ligger den én gang under
+   forbrukeren `shared`, aldri som kopier.
+4. **Hemmeligheter overskrives aldri.** Rotasjon lager en ny oppføring med
+   samme navn. Den nyeste (opprettelsesdato) gjelder. Den gamle beholdes
+   som reserve til den nye er levert og prøvd, og slettes deretter av Jørn.
+5. **Alltid i par:** et lesbart navn og en hemmelig verdi (se Typer).
+6. **Levering som filer, ikke miljøvariabler.** Miljøvariabler synes i
+   `docker inspect` og `env`.
+7. **Ingen uthenting i UI-et.** Jørn leser verdier direkte i Bitwarden.
+   UI-et viser navn, aldri verdier.
+8. **Normal drift trenger ikke Bitwarden.** Secrets Manager brukes bare ved
+   oppsett og rotasjon. Leverte filer holder drengene i gang om Bitwarden
+   er nede.
+9. **Tilgang:** offentlig lesing, all skriving over Tailscale inntil felles
+   innlogging er i drift (se Tilgang).
+10. **Felles innlogging for alle drenger** er besluttet som retning, og blir
+    en egen plattformnorm (peker til `raven-platform` og `nokkel`
+    11.12.2026). Bitvordr venter ikke på den.
+
+## Navnestandard
+
+`<consumer>/<service>/<TYPE>`
+
+- **consumer:** drengen som bruker hemmeligheten, lik reponavnet
+  (`postgres`, `web-gateway`, `nokkel`), eller `shared`.
+- **service:** tjenesten hemmeligheten gjelder (`tailscale`, `opper`,
+  `fortigate`, `postgres-raven`, `postgres-ravto`). Drenger kan også være
+  tjenester.
+- **TYPE:** én av de ti faste typene under.
+- Skråstrek skiller leddene, bindestrek skiller ord inne i et ledd. Bare
+  små bokstaver i de to første leddene, store i typen.
+
+Eksempel: `web-gateway/tailscale/TOKEN-VALUE`.
+
+## Typer
+
+Alltid i par. Det lesbare navnet vises i UI-et; verdien vises aldri.
+
+| Lesbart navn | Hemmelig verdi | Brukes til |
+|---|---|---|
+| `USER` | `PASS` | Brukernavn og passord |
+| `API-KEY` | `API-SECRET` | Nøkkel-ID og nøkkelhemmelighet |
+| `TOKEN-NAME` | `TOKEN-VALUE` | Navngitt token |
+| `SECRET-NAME` | `SECRET-VALUE` | Alt annet med én verdi (webhook-hemmelighet, databasestreng, passord uten bruker) |
+| `KEY-NAME` | `KEY-FILE` | Nøkkelfiler (PEM til GitHub-app, SSH, sertifikat) |
+
+## Veier inn
+
+1. **Jørn, i UI-et.** Jørn henter verdien hos tjenesten og limer den inn i
+   et skrivefelt i Bitvordr. Verdien går med POST rett til Rust-backenden,
+   videre til Secrets Manager, og nullstilles i minnet (`zeroize`).
+   UI-et bekrefter bare at den er lagret.
+2. **Agenten, gjennom API eller MCP.** Agenten ber Bitvordr *lage* en
+   hemmelighet, og Bitvordr genererer verdien selv. Eksempel, ny database:
+   agenten ber om `kontakter/postgres-raven/USER` med verdien `kontakter`
+   og en generert `PASS`. Bitvordr lagrer paret og leverer det. Et skript
+   i `postgres` leser `PASS` fra fil når rollen opprettes. Agenten får bare
+   navnet og en kvittering.
+
+Agentens rettigheter: lage, levere og liste navn. Aldri lese, overskrive
+eller slette.
+
+## Levering ut
+
+- Bitvordr skriver ikke selv i andre repoer. En «Lever»-knapp (eller et
+  API-kall) bestiller levering, og et skript på verten skriver filene.
+  Containeren får da ikke skrivetilgang til `~/dev`.
+- Filene ligger i `~/dev/<drengr>/secrets/<service>/<TYPE>`, med
+  rettighetene 600, og `secrets/` er utelatt fra Git. Drengen monterer dem
+  som Compose-secrets.
+- Etter levering prøves hemmeligheten mot tjenesten der det er mulig. Bare
+  svarkoden registreres.
+
+## Web-UI
+
+- `https://bitvordr.kode15.app`, logo `kode15-app-logo.png`.
+- Svelte 5 og TypeScript i frontend, Rust i backend (norm «stack»).
+  `kode15.css` kopieres inn, og bare `--k15-*`-tokens brukes
+  (norm «web-profil»). Brødsmuler som standard.
+- Tre faner, med antall i undertittelen:
+  1. **Drengir:** én sammenleggbar gruppe per drengr.
+  2. **Tjenester:** én sammenleggbar gruppe per tjeneste.
+  3. **Navn og ny hemmelighet:** en ryddig liste over alle navn, og
+     skjemaet for å legge inn.
+- Hvert par vises på én rad, med tre tilstander: *lagret i Bitwarden*,
+  *levert til drengen* (dato) og *prøvd mot tjenesten* (svarkode).
+  Ufullstendige par markeres gult. Signalskalaen i profilen gjenbrukes for
+  helse, og gjenbruken føres inn i profilen.
+- Skjemaet: «+ Ny» inne i en gruppe fyller ut consumer og service. Typen
+  velges med én knapp per par. Det ferdige navnet vises mens det bygges.
+  Det lesbare navnet er synlig tekst; verdien er et tomt, maskert felt
+  uten autofyll og stavekontroll, som tømmes etter lagring. «Roter» på en
+  rad åpner skjemaet med navnet utfylt.
+- Komponenter som mangler i `webprofil-kode15` (sammenleggbar gruppe,
+  tett tabell, statusmerke, skrivefelt) legges inn i profilen, ikke lokalt.
+- Tekst etter skrivestilen: «Lim inn verdien.», «Lagret. Verdien kan ikke
+  vises igjen.», «Ufullstendig par: mangler TOKEN-VALUE.»
+- PC først, men lesbar på mobil.
+
+## Tilgang
+
+- **Nå:** lesemodus på web i `web-gateway` (bare GET/HEAD, headeren
+  `X-K15-Modus: les` skjuler knappene). Offentlig visning viser bare
+  struktur (drengr og tjeneste). Helse og datoer krever innlogging, og
+  vises til da bare over Tailscale. All skriving over Tailscale.
+- **Senere:** felles innlogging gjennom `nokkel`, rollen «super admin» fra
+  `kontakter`. Da gjelder:
+  - Skriving fra offentlig URL krever registrert enhet og kode, ikke bare
+    SMS.
+  - Levering til en drengr går som bestilling (norm «bestilling»), eller
+    holdes over Tailscale.
+  - Tildeling av «super admin» i `kontakter` logges og varsles til
+    Sikkerhetssjefen.
+
+## Etapper
+
+### Etappe 0 — avklaring (Chat 0, 11.12.2026)
+
+- [x] Repo `KODE15AS/bitvordr` opprettet av Jørn og klonet til
+      `~/dev/bitvordr` på raven
+- [x] Oppstartsdokumentet gjennomgått med MythBusters, beslutningene over
+      avklart
+- [x] Pekere til `raven-platform` og `nokkel` om felles innlogging
+- [ ] **Tilgangstokenet til «Raven API» byttes** (lekket i Chat 0, se
+      Hendelser)
+- [ ] Prosjektet i Secrets Manager omdøpt til «Prosjekt Bitvordr»
+
+### Etappe 1 — grunnmur
+
+- [ ] README med `## Lenker`, `AGENTS.md`, `compose.yaml`, `.env.example`
+- [ ] Rust-backend mot Secrets Manager, med tokenet levert etter
+      hemmelighet-inn-flyten
+- [ ] Liste navn, lage par, regelen «nyeste gjelder»
+- [ ] Svelte-flate med de tre fanene
+- [ ] `bitvordr.kode15.app` i lesemodus (pekere til `deploi-dns` og
+      `web-gateway`)
+
+### Etappe 2 — levering
+
+- [ ] Leveringsskript på verten og «Lever»-knappen
+- [ ] Prøving mot tjenesten etter levering
+- [ ] Første drengr flyttet fra `.env` til `secrets/`
+
+### Etappe 3 — agentveien
+
+- [ ] API eller MCP for agenter: lage, levere, liste navn
+- [ ] Databaseeksempelet med `postgres` gjennomført ende til ende
+
+### Etappe 4 — pensjonering og norm
+
+- [ ] Drengen `bitwarden` slettet (repo, containere, volum) som bestilling
+- [ ] Pekere til den gamle drengen fjernet i `raven-monitor`,
+      `web-gateway` og `sikkerhetssjef`
+- [ ] Norm «kontoer» skrevet om i `raven-platform`
+
+### Etappe 5 — felles innlogging
+
+- [ ] Kobles på når normen og `nokkel` er klare
+
+## Åpne spørsmål
+
+- Hvordan leveres hemmeligheter til drenger på Ravto?
+- Når en agent selv får en verdi fra et API (for eksempel et token som
+  lages ved et kall), må den gi verdien videre til Bitvordr uten å skrive
+  den ut. Hvordan det håndheves, er ikke avklart.
+- Hvilken Rust-SDK for Secrets Manager som brukes, avgjøres i etappe 1.
+- Lesemodus for `bitvordr.kode15.app` må sjekkes mot `web-gateway`, og
+  Tailscale-inngangen med HTTPS krever acme-dns.
+
+## Hendelser
+
+- **11.12.2026:** oppstartsdokumentet (Dropbox) inneholdt det gyldige
+  tilgangstokenet til maskinkontoen «Raven API». Det ble skrevet ut i
+  Chat 0. Tokenet regnes som lekket og må tilbakekalles og byttes. Lenken
+  skal slettes.
