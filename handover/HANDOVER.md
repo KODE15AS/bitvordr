@@ -158,8 +158,8 @@ eller slette.
 - [x] Nytt tilgangstoken til «Raven API» laget av Jørn direkte i Bitwarden
       og overført med hent-flyten (Chat 1). Det er ikke kompromittert og
       brukes permanent.
-- [ ] Det lekkede tokenet fra oppstartsdokumentet tilbakekalles i
-      Bitwarden (Jørn), om det ikke alt er gjort
+- [x] Det lekkede tokenet og alle kompromitterte hemmeligheter slettet i
+      Bitwarden, og token-fila slettet i Dropbox (Jørn 11.12.2026)
 
 ### Etappe 1 — grunnmur
 
@@ -169,7 +169,8 @@ eller slette.
       prøvelageret.
 - [x] Tokenet levert etter hemmelighet-inn-flyten, og backenden prøvd mot
       «Prosjekt Bitvordr»: lesing og skriving virker (Chat 1). Prøveparet
-      `bitvordr/prove/SECRET-NAME` og `SECRET-VALUE` slettes av Jørn.
+      `bitvordr/prove/SECRET-NAME` og `SECRET-VALUE` blir liggende til
+      alt er på plass, og slettes da av Jørn.
 - [x] Liste navn, lage par, regelen «nyeste gjelder» (Chat 1)
 - [x] Svelte-flate med de tre fanene (Chat 1)
 - [x] `tailscale serve` på 8447 til `127.0.0.1:8502` (Chat 1)
