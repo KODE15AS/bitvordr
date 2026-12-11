@@ -152,9 +152,11 @@ eller slette.
 - [x] Oppstartsdokumentet gjennomgått med MythBusters, beslutningene over
       avklart
 - [x] Pekere til `raven-platform` og `nokkel` om felles innlogging
-- [ ] **Tilgangstokenet til «Raven API» byttes** (lekket i Chat 0, se
-      Hendelser)
-- [ ] Prosjektet i Secrets Manager omdøpt til «Prosjekt Bitvordr»
+- [x] «Prosjekt Bitvordr» laget i Secrets Manager av Jørn (11.12.2026).
+      Prosjekt-ID og maskinkontoens tilgang til prosjektet sjekkes i
+      etappe 1.
+- [ ] **Tilgangstokenet til «Raven API» byttes** når Bitvordr er i drift
+      (Jørn 11.12.2026, se Hendelser)
 
 ### Etappe 1 — grunnmur
 
@@ -203,4 +205,6 @@ eller slette.
 - **11.12.2026:** oppstartsdokumentet (Dropbox) inneholdt det gyldige
   tilgangstokenet til maskinkontoen «Raven API». Det ble skrevet ut i
   Chat 0. Tokenet regnes som lekket og må tilbakekalles og byttes. Lenken
-  skal slettes.
+  skal slettes. Jørn besluttet samme dag at byttet tas når Bitvordr er i
+  drift. Til da er risikoen akseptert, og det lekkede tokenet brukes i
+  utviklingen.
