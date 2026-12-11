@@ -64,8 +64,8 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 
 - Verdier i `.env` kan stå i anførselstegn. Compose fjerner dem, så de skal
   ikke med inn i Bitwarden. Passordet til `epost/regnskap` fikk dem med og
-  ble rettet med en ny versjon 11.12.2026 (den gamle versjonen med
-  anførselstegn ligger igjen i Bitwarden og kan slettes).
+  ble rettet med en ny versjon 11.12.2026. Jørn slettet den gamle
+  versjonen i Bitwarden samme dag.
 - Sammenlign alltid leverte filer med verdien drengen faktisk brukte, og prøv
   innlogging mot tjenesten før `.env`-linjen regnes som ferdig.
 
