@@ -15,12 +15,20 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
       Flyttet 11.12.2026 (kontakter `e2b298e`, `8e0f56b`): `kontakter/postgres/USER+PASS`,
       `kontakter/gatewayapi/TOKEN-*`, `kontakter/tjeneste/TOKEN-*`. Passordet er tatt ut av
       `DATABASE_URL` og settes inn fra fil. SMS ikke prøvesendt.
-- [ ] **nokkel**: gatewayapi (`GATEWAYAPI_TOKEN`), regnskapssjef (`REGNSKAPSSJEF_API_TOKEN`), hendelser (`HENDELSER_TOKEN`)
-- [ ] **kodelader**: nexi (`NEXI_SECRET_KEY`, `NEXI_CHECKOUT_KEY`), vipps (`VIPPS_CLIENT_ID`, `VIPPS_CLIENT_SECRET`, `VIPPS_SUBSCRIPTION_KEY`, `VIPPS_WEBHOOK_SECRET`), webhook (`WEBHOOK_AUTH`), gatewayapi (`GATEWAYAPI_TOKEN`)
+- [x] **nokkel**: gatewayapi (`GATEWAYAPI_TOKEN`), regnskapssjef (`REGNSKAPSSJEF_API_TOKEN`), hendelser (`HENDELSER_TOKEN`).
+      Flyttet 11.12.2026 (nokkel `3ac0571`): `shared/gatewayapi`, `shared/regnskapssjef-nokkel`,
+      `nokkel/hendelser`. Hendelser 200/401 og synk mot regnskapssjef prøvd.
+- [x] **kodelader**: nexi (`NEXI_SECRET_KEY`, `NEXI_CHECKOUT_KEY`), vipps (`VIPPS_CLIENT_ID`, `VIPPS_CLIENT_SECRET`, `VIPPS_SUBSCRIPTION_KEY`, `VIPPS_WEBHOOK_SECRET`), webhook (`WEBHOOK_AUTH`), gatewayapi (`GATEWAYAPI_TOKEN`).
+      Flyttet 11.12.2026 (kodelader `4c0fd8b`): `kodelader/nexi` (API-KEY/API-SECRET),
+      `kodelader/vipps` (API-KEY/API-SECRET), `kodelader/vipps-subscription`, `kodelader/vipps-webhook`,
+      `kodelader/webhook`, `kodelader/ocpp`, `shared/gatewayapi`. Funnet underveis:
+      `OCPP_STASJONER` har ladernes passord og er flyttet (CSMS i containeren `kodelader-csms`).
+      Vipps-nøklene prøvd mot apitest (200). `.env` hadde 664, rettet til 600.
 
 ### Runde 2: økonomi og e-post
 
-- [ ] **regnskapssjef**: fiken (`FIKEN_API_TOKEN`), inexchange (`INEXCHANGE_API_KEY`, `INEXCHANGE_WEBHOOK_SECRET`), nokkel (`NOKKEL_API_TOKEN`)
+- [ ] **regnskapssjef**: fiken (`FIKEN_API_TOKEN`), inexchange (`INEXCHANGE_API_KEY`, `INEXCHANGE_WEBHOOK_SECRET`), nokkel (`NOKKEL_API_TOKEN`).
+      `NOKKEL_API_TOKEN` ligger alt i Bitvordr som `shared/regnskapssjef-nokkel`; lever den med `til: regnskapssjef`.
 - [ ] **epost**: imap/smtp (`EPOST_PASSORD_REGNSKAP`, `EPOST_PASSORD_FIKEN_API`)
 
 ### Runde 3: studio-familien
