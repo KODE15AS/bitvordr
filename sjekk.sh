@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Sjekken: statiske prøver, bygging (svelte-check, vitest, Vite og Rust) og
+# Rust-prøvene mot prøvelageret. Grønn når den avslutter med 0. Bruker aldri
+# .env, tokenet eller Bitwarden.
+set -uo pipefail
+cd "$(dirname "$0")"
+
+BILDE="bitvordr-sjekk:latest"
+LOGG=$(mktemp)
+
+rydd() {
+  docker image rm -f "$BILDE" >/dev/null 2>&1 || true
+  rm -f "$LOGG"
+}
+trap rydd EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+rod() {
+  tail -n 60 "$LOGG"
+  echo "Sjekken er rød: $1"
+  exit 1
+}
+
+statisk() {
+  local feil=0
+  if grep -rnE "src=\"/|href=\"/|fetch\('/|'/api" frontend/index.html frontend/src; then
+    echo "Adresse fra roten i flaten (bruk relative adresser)."; feil=1
+  fi
+  if grep -rhoE 'var\(--[a-z0-9-]+' frontend/src | grep -v -- '--k15-'; then
+    echo "var(--…) som ikke er --k15-."; feil=1
+  fi
+  local compose
+  compose=$(grep -vE '^\s*#' compose.yaml)
+  local fasit=../raven-platform/webprofil-kode15/kode15.css
+  if [ -f "$fasit" ] && ! cmp -s web/kode15.css "$fasit"; then
+    echo "web/kode15.css er ikke lik fasiten i raven-platform."; feil=1
+  fi
+  if [ -n "$(git ls-files .env secrets)" ]; then
+    echo ".env eller secrets/ er i Git."; feil=1
+  fi
+  git check-ignore -q .env || { echo ".env er ikke utelatt fra Git."; feil=1; }
+  git check-ignore -q secrets/x || { echo "secrets/ er ikke utelatt fra Git."; feil=1; }
+  if grep -qE 'env_file|BWS_ACCESS_TOKEN:' <<<"$compose"; then
+    echo "compose.yaml gir tokenet som miljøvariabel. Det skal være en secret."; feil=1
+  fi
+  grep -q 'environment: BWS_ACCESS_TOKEN' <<<"$compose" || { echo "compose.yaml mangler secreten bws_token."; feil=1; }
+  if grep -E '^\s*-\s*"?[0-9.]*:?[0-9]+:800[01]' <<<"$compose" | grep -v '127.0.0.1:'; then
+    echo "compose.yaml publiserer en port utenfor 127.0.0.1."; feil=1
+  fi
+  if grep -q 'drengr-nett' <<<"$compose"; then
+    echo "compose.yaml har drengr-nett: der når andre drenger den skrivende lytteren."; feil=1
+  fi
+  if grep -rnE '\.(update|delete)\(' src; then
+    echo "Kode som overskriver eller sletter i lageret."; feil=1
+  fi
+  [ "$(grep -m1 '^## ' README.md)" = "## Lenker" ] || { echo "README.md: «## Lenker» må være første ##-overskrift."; feil=1; }
+  return $feil
+}
+
+echo "== Statiske prøver"
+statisk >"$LOGG" 2>&1 || rod "de statiske prøvene feilet."
+echo "Statiske prøver: i orden."
+
+echo "== Bygger (svelte-check, vitest, Vite og Rust)"
+docker build --progress=plain --target prove -t "$BILDE" . >"$LOGG" 2>&1 \
+  || rod "koden bygger ikke (svelte-check, vitest, Vite eller cargo)."
+grep -E 'svelte-check found|Tests +[0-9]+ passed' "$LOGG" | sed -E 's/^#[0-9]+ [0-9.]+ //' || true
+
+echo "== cargo test"
+docker run --rm --network none "$BILDE" cargo test --release --locked >"$LOGG" 2>&1 \
+  || rod "en Rust-prøve feiler (cargo test)."
+grep -E '^test result' "$LOGG" || true
+
+echo "Sjekken er grønn: koden bygger, og prøvene går."

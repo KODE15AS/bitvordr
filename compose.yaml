@@ -1,0 +1,31 @@
+services:
+  bitvordr:
+    build: .
+    image: bitvordr:latest
+    container_name: bitvordr
+    restart: unless-stopped
+    init: true
+    # Ingen env_file: tokenet skal ikke bli miljøvariabel i containeren.
+    environment:
+      BWS_PROSJEKT: Prosjekt Bitvordr
+    secrets:
+      - bws_token
+    # 8001 er den skrivende lytteren. Den publiseres bare på verten og
+    # nås over Tailscale. Containeren står ikke på drengr-nett ennå:
+    # der ville andre drenger nådd 8001 direkte.
+    ports:
+      - "127.0.0.1:8502:8001"
+    # Ikke read_only: Compose kopierer secrets fra miljøet inn i containeren.
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "bitvordr", "helse"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+# Verdien hentes fra BWS_ACCESS_TOKEN i .env og monteres som
+# /run/secrets/bws_token.
+secrets:
+  bws_token:
+    environment: BWS_ACCESS_TOKEN

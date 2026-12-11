@@ -160,11 +160,15 @@ eller slette.
 
 ### Etappe 1 — grunnmur
 
-- [ ] README med `## Lenker`, `AGENTS.md`, `compose.yaml`, `.env.example`
-- [ ] Rust-backend mot Secrets Manager, med tokenet levert etter
-      hemmelighet-inn-flyten
-- [ ] Liste navn, lage par, regelen «nyeste gjelder»
-- [ ] Svelte-flate med de tre fanene
+- [x] README med `## Lenker`, `AGENTS.md`, `compose.yaml`, `.env.example`
+      (Chat 1)
+- [x] Rust-backend mot Secrets Manager (Chat 1). Bygget og prøvd mot
+      prøvelageret.
+- [ ] Tokenet levert etter hemmelighet-inn-flyten, og backenden prøvd mot
+      «Prosjekt Bitvordr»
+- [x] Liste navn, lage par, regelen «nyeste gjelder» (Chat 1)
+- [x] Svelte-flate med de tre fanene (Chat 1)
+- [ ] `tailscale serve` på 8447 til `127.0.0.1:8502`
 - [ ] `bitvordr.kode15.app` i lesemodus (pekere til `deploi-dns` og
       `web-gateway`)
 
@@ -190,15 +194,46 @@ eller slette.
 
 - [ ] Kobles på når normen og `nokkel` er klare
 
+## Tekniske valg (Chat 1, 11.12.2026)
+
+- **SDK:** Bitwardens crate `bitwarden` 2.1.0 (repo `sdk-sm`, funksjonen
+  `secrets`), låst med `=2.1.0`. `bitwarden-sm` 4.x ligger i
+  `sdk-internal` og er ikke ment for bruk utenfra. Organisasjonen ligger
+  på bitwarden.com (US), som er standarden i SDK-en.
+- **«Nyeste gjelder» krever verdiene.** `list_by_project` gir bare id og
+  navn. Opprettelsesdatoen kommer bare med `get_by_ids`, som også gir
+  verdien. Hemmelige verdier nullstilles (`zeroize`) straks de er lest.
+  Listen gjenbrukes i 60 sekunder.
+- **To lyttere i stedet for en header.** Port 8000 gir bare strukturen og
+  kan ikke skrive. Port 8001 gir alt og publiseres bare på
+  `127.0.0.1:8502`. Lesemodusen hviler ikke på `X-K15-Modus`.
+- **Tokenet er en Compose-secret** fra `BWS_ACCESS_TOKEN` i `.env`, montert
+  som `/run/secrets/bws_token`. Det synes ikke i `env` eller
+  `docker inspect` (prøvd). Prisen er at containeren ikke kan ha
+  `read_only`, for Compose kopierer slike secrets inn i containeren.
+  Containeren kjører som 65534, uten Linux-rettigheter og med
+  `no-new-privileges`.
+- **Bitvordrs eget token** brukes under utviklingen selv om det er lekket
+  (Jørn 11.12.2026), og byttes når Bitvordr er klar og sikker.
+
 ## Åpne spørsmål
 
 - Hvordan leveres hemmeligheter til drenger på Ravto?
 - Når en agent selv får en verdi fra et API (for eksempel et token som
   lages ved et kall), må den gi verdien videre til Bitvordr uten å skrive
   den ut. Hvordan det håndheves, er ikke avklart.
-- Hvilken Rust-SDK for Secrets Manager som brukes, avgjøres i etappe 1.
-- Lesemodus for `bitvordr.kode15.app` må sjekkes mot `web-gateway`, og
+- «Agenten kan aldri lese» håndheves ikke av rettigheter: leverte filer og
+  `.env` eies av `cadify`, samme bruker som agentene kjører som (norm
+  «bestilling»: kapabilitet, ikke konvensjon).
+- Lesemodus på `bitvordr.kode15.app`: gatewayen må nå port 8000 uten at
+  andre drenger på `drengr-nett` når 8001. Løsningen er ikke valgt.
   Tailscale-inngangen med HTTPS krever acme-dns.
+- Skal den offentlige lesemodusen vise strukturen i det hele tatt? Listen
+  over drenger og tjenester er et kart over hva som har hemmeligheter.
+- Sammenleggbar gruppe, tett tabell, statusmerke og skrivefelt ligger
+  foreløpig i `frontend/src/stil.css` og skal inn i `webprofil-kode15`.
+- Laging og rotasjon skal journalføres (norm «journalføring»), med navn og
+  kvittering, aldri verdi.
 
 ## Hendelser
 

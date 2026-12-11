@@ -1,0 +1,16 @@
+# Prøveutgaven: prøvelager i minnet, ingen Bitwarden og ingen .env.
+# docker compose -f compose.prove.yaml -p bitvordr-prove up -d --build
+services:
+  bitvordr-prove:
+    build: .
+    image: bitvordr:latest
+    container_name: bitvordr-prove
+    init: true
+    environment:
+      LAGER: minne
+    ports:
+      - "127.0.0.1:8503:8001"
+      - "127.0.0.1:8504:8000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

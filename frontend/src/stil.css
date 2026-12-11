@@ -1,0 +1,112 @@
+/* Bare --k15-* (norm «web-profil»). Sammenleggbar gruppe, tett tabell,
+   statusmerke og skrivefelt skal inn i profilen og fjernes herfra da. */
+
+.k15-page { margin: 0; }
+
+.bv-side {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 20px 60px;
+}
+
+.bv-side h1 { margin: 6px 0 8px; }
+.bv-ingress { max-width: 70ch; margin: 0 0 12px; }
+.bv-status { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; }
+
+.k15-tab-panel.active.bv-panel { display: block; }
+
+/* Statusmerke. Signalskalaen gjenbrukes for helse. */
+.bv-merke {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--k15-radius-knapp);
+  border: 1px solid var(--k15-linje);
+  background: var(--k15-flate);
+  color: var(--k15-tekst);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.bv-gronn { background: var(--k15-signal-gronn); border-color: var(--k15-signal-gronn); color: var(--k15-hvit); }
+.bv-gul { background: var(--k15-signal-gul); border-color: var(--k15-signal-gul); color: var(--k15-hvit); white-space: normal; }
+
+/* Sammenleggbar gruppe */
+.bv-gruppe {
+  border: 1px solid var(--k15-linje);
+  border-radius: var(--k15-radius-kort);
+  background: var(--k15-hvit);
+  margin-bottom: 10px;
+}
+.bv-gruppe summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  list-style: none;
+}
+.bv-gruppe summary::-webkit-details-marker { display: none; }
+.bv-gruppe summary::before { content: '▸'; color: var(--k15-noytralgraa); }
+.bv-gruppe[open] summary::before { content: '▾'; }
+.bv-gruppe-tittel { font-family: var(--k15-font-heading); font-weight: 500; color: var(--k15-blaagraa-mork); }
+.bv-gruppe-antall { font-size: 13px; color: var(--k15-noytralgraa); flex: 1; }
+.bv-gruppe summary .k15-btn { padding: 4px 14px; }
+.bv-gruppe-innhold { padding: 0 18px 14px; overflow-x: auto; }
+
+/* Tett tabell */
+.bv-tabell { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--k15-tekst); }
+.bv-tabell th {
+  text-align: left;
+  font-family: var(--k15-font-heading);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--k15-noytralgraa);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--k15-linje);
+}
+.bv-tabell td { padding: 6px 8px; border-bottom: 1px solid var(--k15-linje); vertical-align: middle; }
+.bv-tabell tbody tr:nth-child(even) { background: var(--k15-flate); }
+.bv-tabell tr.bv-ufullstendig td:first-child { box-shadow: inset 3px 0 0 var(--k15-signal-gul); }
+.bv-tabell .k15-btn { padding: 4px 14px; }
+.bv-hoyre { text-align: right; }
+.bv-lesbar { margin-left: 8px; }
+
+.bv-liste { margin: 0; padding-left: 18px; color: var(--k15-tekst); }
+.bv-navneliste { margin-top: 18px; columns: 2 320px; }
+
+code { font-size: 13px; color: var(--k15-tekst); }
+
+/* Skrivefelt */
+.bv-skjema { margin-bottom: 20px; display: grid; gap: 14px; }
+.bv-skjema h3 { margin: 0; }
+.bv-skjema-topp { display: flex; justify-content: space-between; align-items: center; }
+.bv-felter { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.bv-skjema label { display: grid; gap: 4px; font-size: 13px; }
+.bv-skjema label > span { color: var(--k15-blaagraa-mork); font-family: var(--k15-font-heading); }
+.bv-skjema input:not([type='checkbox']),
+.bv-skjema textarea {
+  font: inherit;
+  font-size: 14px;
+  color: var(--k15-tekst);
+  background: var(--k15-hvit);
+  border: 1px solid var(--k15-linje);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.bv-skjema input:focus-visible,
+.bv-skjema textarea:focus-visible { outline: 2px solid var(--k15-blaagraa-mork); outline-offset: 1px; }
+.bv-skjema input[readonly] { background: var(--k15-flate); }
+.bv-maskert { -webkit-text-security: disc; font-family: var(--k15-font-body); }
+.bv-skjema label.bv-avkryss { display: flex; align-items: center; gap: 8px; }
+.bv-typer { display: flex; flex-wrap: wrap; gap: 6px; }
+.bv-typer .k15-btn { padding: 6px 14px; }
+.bv-navn { margin: 0; line-height: 1.8; }
+.bv-handling { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .bv-side { padding: 14px 12px 40px; }
+  .bv-tabell th:nth-child(4), .bv-tabell td:nth-child(4),
+  .bv-tabell th:nth-child(5), .bv-tabell td:nth-child(5) { display: none; }
+}
