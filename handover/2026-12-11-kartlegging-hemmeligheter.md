@@ -38,10 +38,18 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 
 ### Runde 3: studio-familien
 
-- [ ] **cadifai**: llm (`LLM_API_KEY`), github-app (`GITHUB_APP_ID` + `certs/cadifai-prosjektrepoer.pem`), `CDFY_TOKEN_SECRET`, `CDFY_SESJON_SECRET`, turn (`TURN_PASSORD`), opper (`OPPER_MANAGEMENT_KEY`)
-- [ ] **studio**: llm (`LLM_API_KEY`), github-app (`GITHUB_APP_ID` + nøkkelfil), `K15S_TOKEN_SECRET`, turn (`TURN_PASSORD`), opper (`OPPER_MANAGEMENT_KEY`)
-- [ ] **studio15/kontroll-server**: github-app (`~/.config/studio15/github-app.pem`, `deploy-keys/`), litellm (`LITELLM_MASTER_KEY`), `INTERN_NOKKEL`, database (`DB_PASSORD`)
-- [ ] **studio15/proxy**: anthropic (`ANTHROPIC_API_KEY`), litellm (`LITELLM_MASTER_KEY`), database (`LLM_DB_PASSORD`)
+- [x] **cadifai**: llm (`LLM_API_KEY`), github-app (`GITHUB_APP_ID` + `certs/cadifai-prosjektrepoer.pem`), `CDFY_TOKEN_SECRET`, `CDFY_SESJON_SECRET`, turn (`TURN_PASSORD`), opper (`OPPER_MANAGEMENT_KEY`).
+      Flyttet 11.12.2026 (cadifai `23fe2b6`): `shared/opper`, `cadifai/github-app` (KEY-NAME/KEY-FILE),
+      `cadifai/token`, `cadifai/sesjon`, `cadifai/turn` (USER/PASS), `shared/opper-management` (lagret, ikke levert:
+      ingen kode bruker den ennå). Lobbyen leser `<NAVN>_FIL` og setter TURN-passordet inn i `ICE_SERVERS`;
+      coturn leser passordet fra fil og kjører som 1000:1000. TURN-passordet ble rotert (det gamle havnet i
+      en verktøyutskrift). Prøvd: GitHub-appen klar, sesjonsvarselet borte, TURN godtar nytt og avviser feil passord.
+- [x] **studio**: llm (`LLM_API_KEY`), github-app (`GITHUB_APP_ID` + nøkkelfil), `K15S_TOKEN_SECRET`, turn (`TURN_PASSORD`), opper (`OPPER_MANAGEMENT_KEY`).
+      Flyttet 11.12.2026 (studio `0571752`): `studio/opper` (egen nøkkel), `studio/github-app` (vaktmester),
+      `studio/token`, `studio/turn`, `shared/opper-management`. Samme mønster som cadifai.
+      Prøvd: vaktmesteren klar, TURN riktig/feil, Opper 200.
+- [ ] **studio15/kontroll-server** (trolig erstattet av KODE15.studio: studio15.cloud sender til kode15.studio, ingen logg på tre døgn; venter på Jørn): github-app (`~/.config/studio15/github-app.pem`, `deploy-keys/`), litellm (`LITELLM_MASTER_KEY`), `INTERN_NOKKEL`, database (`DB_PASSORD`)
+- [ ] **studio15/proxy** (samme som over): anthropic (`ANTHROPIC_API_KEY`), litellm (`LITELLM_MASTER_KEY`), database (`LLM_DB_PASSORD`)
 - [ ] **studio15-light** (AVVIKLET 07.11.2026, flyttes ikke; se opprydding): anthropic (`ANTHROPIC_API_KEY`), litellm (`LITELLM_MASTER_KEY`), github-app (`GITHUB_APP_ID` + nøkkelfil), `S15L_TOKEN_SECRET`, turn (`TURN_PASSORD`)
 - [x] **ravnkodr**: github-app (`GITHUB_APP_ID`), opper (`secrets/opper_api_key`).
       Flyttet 11.12.2026 (ravnkodr `5f69eae`): `shared/opper` (samme nøkkel som `LLM_API_KEY` i cadifai)
