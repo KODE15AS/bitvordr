@@ -98,6 +98,9 @@
       {/if}
       {#if !full}<span class="bv-merke">Lesemodus</span>{/if}
     </p>
+    {#if !full}
+      <p class="bv-lesemodus">Lesemodus. Skriving gjøres over Tailscale.</p>
+    {/if}
   {/if}
 
   {#if feil}

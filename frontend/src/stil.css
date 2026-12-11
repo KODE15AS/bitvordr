@@ -10,6 +10,7 @@
 }
 
 .bv-status { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 18px 0 20px; }
+.bv-lesemodus { text-align: center; color: var(--k15-noytralgraa); margin: -10px 0 20px; }
 
 /* Toppdelen: tekst over, bildet i midten, forklaringen under. */
 .bv-helt {
