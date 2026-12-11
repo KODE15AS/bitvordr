@@ -191,8 +191,8 @@ eller slette.
       over Unix-socketen `run/leverer.sock` og skriver
       `~/dev/<drengr>/secrets/<service>/<TYPE>` atomisk med 600 (Chat 1).
       Prøvd mot Bitwarden med prøveparet levert til `bitvordr`.
-- [ ] Systemtjenesten `bitvordr-leverer` installert (Jørn, sudo-linjen i
-      README)
+- [x] Systemtjenesten `bitvordr-leverer` installert og aktiv (Jørn,
+      11.12.2026)
 - [ ] Filrettigheter som fungerer når drengen kjører som en annen bruker
       enn `cadify`, uten å åpne filene for andre
 - [x] Tilstanden *levert* (dato) i oversikten, og gult når en nyere
@@ -201,6 +201,9 @@ eller slette.
       bare svarkoden lagres
 - [ ] Første drengr flyttet fra `.env` til `secrets/`, med `secrets:` i
       dens compose, og `.env`-linjen fjernet
+- [ ] Alle drengir flyttet, etter den levende listen i
+      `2026-12-11-kartlegging-hemmeligheter.md` (23 drengir, om lag 60
+      hemmeligheter)
 - [ ] Journalføring av levering og prøving (navn og kvittering)
 
 ### Etappe 3 — agentveien
