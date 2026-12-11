@@ -164,11 +164,12 @@ eller slette.
       (Chat 1)
 - [x] Rust-backend mot Secrets Manager (Chat 1). Bygget og prøvd mot
       prøvelageret.
-- [ ] Tokenet levert etter hemmelighet-inn-flyten, og backenden prøvd mot
-      «Prosjekt Bitvordr»
+- [x] Tokenet levert etter hemmelighet-inn-flyten, og backenden prøvd mot
+      «Prosjekt Bitvordr»: lesing og skriving virker (Chat 1). Prøveparet
+      `bitvordr/prove/SECRET-NAME` og `SECRET-VALUE` slettes av Jørn.
 - [x] Liste navn, lage par, regelen «nyeste gjelder» (Chat 1)
 - [x] Svelte-flate med de tre fanene (Chat 1)
-- [ ] `tailscale serve` på 8447 til `127.0.0.1:8502`
+- [x] `tailscale serve` på 8447 til `127.0.0.1:8502` (Chat 1)
 - [ ] `bitvordr.kode15.app` i lesemodus (pekere til `deploi-dns` og
       `web-gateway`)
 

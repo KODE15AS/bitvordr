@@ -10,7 +10,7 @@ og leverer dem som filer til drengene. Bitvordr viser aldri en verdi.
 | Hva | Tilgang | URL |
 |---|---|---|
 | GitHub-repo | 🔒 | https://github.com/KODE15AS/bitvordr |
-| Web-UI (full, skriving) | 🔒 | http://127.0.0.1:8502 på raven, over Tailscale (planlagt: https://cadify104raven.tail14de1b.ts.net:8447) |
+| Web-UI (full, skriving) | 🔒 | https://cadify104raven.tail14de1b.ts.net:8447 (Tailscale), og http://127.0.0.1:8502 på raven |
 | Web-UI (lesemodus) | 🌐 | https://bitvordr.kode15.app (planlagt, etappe 1) |
 | Healthcheck | 🔒 | `docker exec bitvordr bitvordr helse` |
 | Bitwarden Secrets Manager | 🔒 | https://vault.bitwarden.com (organisasjon KODE15, «Prosjekt Bitvordr») |
