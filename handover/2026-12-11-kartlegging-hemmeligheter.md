@@ -48,9 +48,12 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
       Flyttet 11.12.2026 (studio `0571752`): `studio/opper` (egen nøkkel), `studio/github-app` (vaktmester),
       `studio/token`, `studio/turn`, `shared/opper-management`. Samme mønster som cadifai.
       Prøvd: vaktmesteren klar, TURN riktig/feil, Opper 200.
-- [ ] **studio15/kontroll-server** (trolig erstattet av KODE15.studio: studio15.cloud sender til kode15.studio, ingen logg på tre døgn; venter på Jørn): github-app (`~/.config/studio15/github-app.pem`, `deploy-keys/`), litellm (`LITELLM_MASTER_KEY`), `INTERN_NOKKEL`, database (`DB_PASSORD`)
-- [ ] **studio15/proxy** (samme som over): anthropic (`ANTHROPIC_API_KEY`), litellm (`LITELLM_MASTER_KEY`), database (`LLM_DB_PASSORD`)
-- [ ] **studio15-light** (AVVIKLET 07.11.2026, flyttes ikke; se opprydding): anthropic (`ANTHROPIC_API_KEY`), litellm (`LITELLM_MASTER_KEY`), github-app (`GITHUB_APP_ID` + nøkkelfil), `S15L_TOKEN_SECRET`, turn (`TURN_PASSORD`)
+- [x] **studio15** (kontroll-server og proxy): PENSJONERT 11.12.2026 etter Jørns valg. Repoet var alt
+      arkivert på GitHub. Hemmelighetene er arkivert i Bitwarden (`studio15/github-app`, `deploy-testelev`,
+      `litellm`, `intern`, `mariadb`, `anthropic`, `llm-db`; kontrollert ved levering og sammenligning),
+      containerne er tatt ned, og `.env`-filene og `~/.config/studio15/` er slettet. Peker til web-gateway
+      (`99c6cb5`): wildcard-blokken for `*.studio15.cloud` og `on_demand_tls`-ask kan fjernes.
+- [x] **studio15-light**: avviklet 07.11.2026. `.env` slettet 11.12.2026 uten arkiv (Jørns valg).
 - [x] **ravnkodr**: github-app (`GITHUB_APP_ID`), opper (`secrets/opper_api_key`).
       Flyttet 11.12.2026 (ravnkodr `5f69eae`): `shared/opper` (samme nøkkel som `LLM_API_KEY` i cadifai)
       og `shared/github-kode15-raven-git` (KEY-NAME = App ID, KEY-FILE = nøkkelen; samme app som
