@@ -190,6 +190,11 @@ eller slette.
       (`2026-12-11-peker-fra-sikkerhetssjef.md`) og verifisert (Chat 1)
 - [x] Bitvordr i Drengr-menyen på startsiden kode15.app (KODE15AS
       `6c65cbe`)
+- [x] Flaten etter Jørns testrapport 12.12.2026 (Chat 1): nye forsidetekster
+      med «Les mer», «+ Ny» fyller ut skjemaet, «Installer på Raven»,
+      nedtrekksmeny for tjeneste, «Prøvd» fjernet
+- [x] Åpent web identisk med Tailscale-visningen, handlingene låst og
+      «Åpne full modus» når nettleseren når tailnettet (Jørn 12.12.2026)
 - [ ] Før skrivemodus flyttes ut av Tailscale (etappe 5): meld fra til
       Sikkerhetssjefen, som vurderer lesemodus-blokken på nytt
 
@@ -207,13 +212,13 @@ eller slette.
       enn `cadify`, uten å åpne filene for andre
 - [x] Tilstanden *levert* (dato) i oversikten, og gult når en nyere
       versjon i Bitwarden ikke er levert (Chat 1)
-- [ ] Prøving mot tjenesten etter levering: én liten prøver per tjeneste,
-      bare svarkoden lagres
-- [ ] Første drengr flyttet fra `.env` til `secrets/`, med `secrets:` i
-      dens compose, og `.env`-linjen fjernet
-- [ ] Alle drengir flyttet, etter den levende listen i
-      `2026-12-11-kartlegging-hemmeligheter.md` (23 drengir, om lag 60
-      hemmeligheter)
+- [x] ~~Prøving mot tjenesten etter levering~~ Strøket av Jørn
+      12.12.2026. Hver flytting ble i stedet prøvd for hånd mot tjenesten.
+- [x] Første drengr flyttet fra `.env` til `secrets/`: `kontakter`
+      11.12.2026 (Chat 1)
+- [x] Alle drengir flyttet i runde 1–4, etter
+      `2026-12-11-kartlegging-hemmeligheter.md` (Chat 1, 11.–12.12.2026).
+      Oppryddingen for Jørn står åpen der.
 - [ ] Journalføring av levering og prøving (navn og kvittering)
 
 ### Etappe 3 — agentveien
@@ -242,14 +247,16 @@ eller slette.
   navn. Opprettelsesdatoen kommer bare med `get_by_ids`, som også gir
   verdien. Hemmelige verdier nullstilles (`zeroize`) straks de er lest.
   Listen gjenbrukes i 60 sekunder.
-- **To lyttere i stedet for en header.** Port 8000 gir bare strukturen og
-  kan ikke skrive. Port 8001 gir alt og publiseres bare på
+- **To lyttere i stedet for en header.** Port 8000 gir den samme
+  oversikten, men har ikke rutene for å lagre og levere (12.12.2026; før
+  det bare strukturen). Port 8001 gir alt og publiseres bare på
   `127.0.0.1:8502`. Lesemodusen hviler ikke på `X-K15-Modus`.
 - **Tokenet er en Compose-secret** fra `BWS_ACCESS_TOKEN` i `.env`, montert
   som `/run/secrets/bws_token`. Det synes ikke i `env` eller
   `docker inspect` (prøvd). Prisen er at containeren ikke kan ha
   `read_only`, for Compose kopierer slike secrets inn i containeren.
-  Containeren kjører som 65534, uten Linux-rettigheter og med
+  Containeren kjører som 1000:1000 (samme som leveringsskriptet, for
+  socketen i `run/`), uten Linux-rettigheter og med
   `no-new-privileges`.
 - **Tilgang inntil felles innlogging (Jørn 11.12.2026):** Tailscale gir
   skrivemodus (8447 til 8001 på `127.0.0.1:8502`), web gir lesemodus
