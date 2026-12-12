@@ -161,6 +161,15 @@
 .bv-dialog .k15-nummer { color: var(--k15-noytralgraa); margin-right: 6px; }
 .bv-dialog p, .bv-dialog li { font-size: 15px; }
 .bv-dialog ul { padding-left: 20px; display: grid; gap: 8px; }
+.bv-dialog-del {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--k15-linje);
+  font-size: 18px;
+  color: var(--k15-blaagraa-mork);
+}
+.bv-dialog .bv-dialog-merknad { font-size: 13px; color: var(--k15-noytralgraa); }
+.bv-dialog { max-height: calc(100vh - 48px); overflow-y: auto; }
 
 .k15-tab-panel.active.bv-panel { display: block; }
 

@@ -57,7 +57,8 @@
   }
   const nyFraRad = (p: Par) => åpne(p.consumer, p.service, p.lesbar_type, p.lesbar?.verdi ?? '')
 
-  type Kort = { nr: string; tittel: string; ingress: string; avsnitt: string[]; punkter?: [string, string][] }
+  type Del = { tittel: string; avsnitt: string[]; punkter: [string, string][] }
+  type Kort = { nr: string; tittel: string; ingress: string; avsnitt: string[]; punkter?: [string, string][]; videre?: Del }
 
   const kort: Kort[] = [
     {
@@ -100,6 +101,26 @@
           'Der tjenesten tillater det, bruker vi maskinelle tokens som lages på nytt ved hver bruk og varer i minutter eller timer, slik vi gjør med GitHub-appen og Tailscale. Fanger noen opp et slikt token, utløper det av seg selv i løpet av kort tid.',
         ],
       ],
+      videre: {
+        tittel: 'Fremtidens nøkler blir en strømmetjeneste for serienøkler',
+        avsnitt: [
+          'Bitvordr med låste filer er første steg. Kortlivede tokens er andre. Målet er at hemmelighetene mellom våre egne drenger ikke skal ligge stille i det hele tatt, men strømme. Slik ser vi for oss neste trinn:',
+        ],
+        punkter: [
+          [
+            'gRPC-strømmer fremfor statiske filer',
+            'I stedet for filer på disk og tunge nettverksprotokoller som WebRTC skal maskin-til-maskin-sikkerheten bygge på vedvarende, toveis gRPC-strømmer over HTTP/2, sikret med mTLS og post-kvante nøkkelutveksling. Det gir minimal forsinkelse og strømmer ferske nøkler rett inn i containernes RAM (tmpfs), uten at de noen gang treffer disken.',
+          ],
+          [
+            'Kryptografisk skralle (key ratcheting)',
+            'Hver nøkkel i strømmen utledes matematisk fra den forrige via en kryptografisk skralle, etter samme prinsipp som Signal-protokollen. Stjeler en angriper én nøkkel fra minnet, er den verdiløs ved neste puls. Den kan ikke brukes til å regne seg bakover til tidligere nøkler, og fordi strømmen jevnlig blander inn ferskt nøkkelmateriale, heller ikke fremover til de neste.',
+          ],
+          [
+            'Kontinuerlig bekreftelse, automatisk lås',
+            'Tjenesten må hele tiden kvittere for neste brikke i serien over strømmen. Brytes forbindelsen eller takten, slettes nøklene fra minnet og tilgangen stenges umiddelbart. Resultatet er et selvrensende forsvar i konstant bevegelse.',
+          ],
+        ],
+      },
     },
   ]
 
@@ -177,6 +198,17 @@
         <ul>
           {#each valgtKort.punkter as [t, tekst] (t)}<li><strong>{t}:</strong> {tekst}</li>{/each}
         </ul>
+      {/if}
+      {#if valgtKort.videre}
+        <h3 class="bv-dialog-del">{valgtKort.videre.tittel}</h3>
+        {#each valgtKort.videre.avsnitt as a, i (i)}<p>{a}</p>{/each}
+        <ul>
+          {#each valgtKort.videre.punkter as [t, tekst] (t)}<li><strong>{t}:</strong> {tekst}</li>{/each}
+        </ul>
+        <p class="bv-dialog-merknad">
+          Dette gjelder mellom våre egne drenger. Eksterne tjenester som Fiken og Tailscale bestemmer selv hvordan nøklene
+          deres ser ut; der bruker vi kortlivede tokens så langt tjenesten tillater det.
+        </p>
       {/if}
       {#if valgtKort.nr === '01'}
         <p><a href="https://github.com/KODE15AS/bitvordr" target="_blank" rel="noopener">Kildekoden til Bitvordr på GitHub</a></p>
