@@ -66,7 +66,11 @@ def sjekk_mottaker(til):
         raise Avvist(f"ugyldig drengr «{til}»")
     repo = os.path.join(DEV, til)
     if not os.path.isdir(repo):
-        raise Avvist(f"fant ikke {repo}")
+        # Drengnavnet er alltid små bokstaver; noen repo-mapper er det ikke (WifiOmada).
+        treff = [n for n in os.listdir(DEV) if n.lower() == til and os.path.isdir(os.path.join(DEV, n))]
+        if len(treff) != 1:
+            raise Avvist(f"fant ikke {repo}")
+        repo = os.path.join(DEV, treff[0])
     i_repo = subprocess.run(["git", "-C", repo, "rev-parse", "--show-toplevel"], capture_output=True, text=True)
     if i_repo.returncode != 0 or os.path.realpath(i_repo.stdout.strip()) != os.path.realpath(repo):
         raise Avvist(f"{repo} er ikke roten i et Git-repo")

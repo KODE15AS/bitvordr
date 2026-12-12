@@ -67,6 +67,17 @@ class Prover(unittest.TestCase):
         self.assertEqual(self.kvitteringer, [{"id": "o1", "ok": True, "ider": ["a", "b"]}])
         self.assertEqual(subprocess.run(["git", "-C", r, "status", "--porcelain"], capture_output=True, text=True).stdout.strip(), "?? .gitignore")
 
+    def test_finner_repo_med_store_bokstaver(self):
+        r = repo(self.dev, "WifiOmada")
+        self.lever(self.ordre(til="wifiomada"))
+        self.assertTrue(os.path.isfile(os.path.join(r, "secrets/postgres-raven/PASS")))
+
+    def test_flere_treff_uten_hensyn_til_store_bokstaver_avvises(self):
+        repo(self.dev, "WifiOmada")
+        repo(self.dev, "WIFIOMADA")
+        self.lever(self.ordre(til="wifiomada"))
+        self.assertFalse(self.kvitteringer[0]["ok"])
+
     def test_ny_levering_erstatter_den_gamle(self):
         r = repo(self.dev, "kontakter")
         self.lever(self.ordre())
