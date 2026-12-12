@@ -130,6 +130,6 @@ Om verdiene faktisk er like, sjekkes par for par.
       (12.12.2026, fortigate `19c41ae`, `ebfbb6f`), som ikke utløper. Prøvd: statusfanen og `/acl/validate`.
 - [x] Den gamle API-nøkkelen `kEK3iQhY8a11CNTRL` er trukket tilbake (Jørn 12.12.2026, svarer 401).
       `fortigate/secrets/tailscale/` og reserveveien i koden er fjernet (fortigate `5f3a9e7`).
-- [ ] Slett `fortigate/tailscale` (TOKEN-NAME/TOKEN-VALUE) i Bitwarden; Bitvordr kan ikke slette
+- [x] `fortigate/tailscale` (TOKEN-NAME/TOKEN-VALUE) slettet i Bitwarden (Jørn 12.12.2026)
 - [x] `fortigate/tailscale-acl` beholdes med `devices:posture_attributes`: Policy File: Write kan
       uansett fjerne posture-kravene (Jørn 12.12.2026). `tailscale-les` beholdes med full lesing.
