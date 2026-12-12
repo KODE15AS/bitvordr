@@ -3,8 +3,8 @@
   import { dato, leveringsmerke, mangler } from '../lib/navn'
   import type { Par } from '../lib/typer'
 
-  type Props = { par: Par; vis: 'consumer' | 'service'; onroter: (p: Par) => void; onendret: () => void }
-  let { par, vis, onroter, onendret }: Props = $props()
+  type Props = { par: Par; vis: 'consumer' | 'service'; onny: (p: Par) => void; onendret: () => void }
+  let { par, vis, onny, onendret }: Props = $props()
 
   const mangel = $derived(mangler(par))
   const reserver = $derived((par.hemmelig?.versjoner ?? 1) - 1)
@@ -14,6 +14,11 @@
   let velgTil = $state(false)
   let sender = $state(false)
   let feil = $state<string | null>(null)
+  let installertTil = $state<string | null>(null)
+
+  const ferdig = $derived(
+    installertTil !== null && par.leveringer.some((l) => l.til === installertTil && l.tilstand === 'levert' && l.gjeldende),
+  )
 
   async function lever() {
     if (delt && !velgTil) {
@@ -24,6 +29,7 @@
     feil = null
     try {
       await api.post('api/lever', { consumer: par.consumer, service: par.service, par: par.lesbar_type, til: delt ? til : null })
+      installertTil = delt ? til.trim() : par.consumer
       velgTil = false
       onendret()
       setTimeout(onendret, 3000)
@@ -38,7 +44,7 @@
 <tr class:bv-ufullstendig={mangel}>
   <td><code>{par[vis]}</code></td>
   <td>
-    <code>{par.lesbar_type}</code>
+    <code>{par.consumer}/{par.service}/{par.lesbar_type}</code>
     {#if par.lesbar?.verdi}<span class="bv-lesbar">{par.lesbar.verdi}</span>{/if}
   </td>
   <td>
@@ -57,17 +63,17 @@
     {:else}
       <span class="bv-merke">Ikke levert</span>
     {/each}
+    {#if ferdig}<span class="bv-etter" role="status">Levert. Start {installertTil} på nytt for å ta den i bruk.</span>{/if}
     {#if feil}<span class="bv-merke bv-gul" role="alert">{feil}</span>{/if}
     </div>
   </td>
-  <td><span class="bv-merke">Ikke prøvd</span></td>
   <td class="bv-hoyre bv-knapper">
     {#if velgTil}
-      <input class="bv-til" bind:value={til} placeholder="drengr" aria-label="Lever til drengr" spellcheck="false" autocapitalize="off" />
+      <input class="bv-til" bind:value={til} placeholder="drengr" aria-label="Installer hos drengr" spellcheck="false" autocapitalize="off" />
     {/if}
     <button type="button" class="k15-btn k15-btn-secondary" disabled={!!mangel || sender || (velgTil && !til)} onclick={lever}
-      >Lever</button
+      >Installer på Raven</button
     >
-    <button type="button" class="k15-btn k15-btn-secondary" onclick={() => onroter(par)}>Roter</button>
+    <button type="button" class="k15-btn k15-btn-secondary" onclick={() => onny(par)}>+ Ny</button>
   </td>
 </tr>

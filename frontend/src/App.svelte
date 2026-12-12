@@ -8,32 +8,86 @@
   import Skjema from './komponenter/Skjema.svelte'
 
   type Fane = 'drengir' | 'tjenester' | 'navn'
-  type Åpent = { consumer: string; service: string; par: string; roter: boolean; nøkkel: number }
+  type Utfylt = { consumer: string; service: string; par: string; lesbar: string; nøkkel: number }
 
   let modus = $state<Modus | null>(null)
   let oversikt = $state<Oversikt | null>(null)
   let struktur = $state<Struktur | null>(null)
   let feil = $state<string | null>(null)
   let fane = $state<Fane>('drengir')
-  let skjema = $state<Åpent | null>(null)
+  let teller = 0
+  let utfylt = $state<Utfylt>({ consumer: '', service: '', par: 'USER', lesbar: '', nøkkel: 0 })
 
   const drengir = $derived(oversikt ? grupper(oversikt.par, 'consumer') : [])
   const tjenester = $derived(oversikt ? grupper(oversikt.par, 'service') : [])
-  const navneliste = $derived(oversikt ? alleNavn(oversikt.par) : [])
   const full = $derived(modus?.modus === 'full')
+  const navneliste = $derived(full ? (oversikt ? alleNavn(oversikt.par) : []) : (struktur?.navn ?? []))
 
   const faner = $derived([
     { id: 'drengir' as Fane, tittel: 'Drengir', sub: antall(full ? drengir.length : (struktur?.drengir.length ?? 0), 'drengr', 'drengir') },
     { id: 'tjenester' as Fane, tittel: 'Tjenester', sub: antall(full ? tjenester.length : (struktur?.tjenester.length ?? 0), 'tjeneste', 'tjenester') },
-    ...(full ? [{ id: 'navn' as Fane, tittel: 'Navn og ny hemmelighet', sub: antall(navneliste.length, 'navn', 'navn') }] : []),
+    { id: 'navn' as Fane, tittel: full ? 'Navn og ny hemmelighet' : 'Navn', sub: antall(navneliste.length, 'navn', 'navn') },
   ])
 
-  let teller = 0
-  function åpne(consumer: string, service: string, par = 'USER', roter = false) {
-    skjema = { consumer, service, par, roter, nøkkel: ++teller }
+  function åpne(consumer: string, service: string, par = 'USER', lesbar = '') {
+    utfylt = { consumer, service, par, lesbar, nøkkel: ++teller }
+    fane = 'navn'
     requestAnimationFrame(() => document.querySelector('.bv-skjema')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
-  const roter = (p: Par) => åpne(p.consumer, p.service, p.lesbar_type, true)
+  const nyFraRad = (p: Par) => åpne(p.consumer, p.service, p.lesbar_type, p.lesbar?.verdi ?? '')
+
+  type Kort = { nr: string; tittel: string; ingress: string; avsnitt: string[]; punkter?: [string, string][] }
+
+  const kort: Kort[] = [
+    {
+      nr: '01',
+      tittel: 'Synlig lås',
+      ingress: 'Vi gjemmer ikke dørlåsen. Akkurat som en vanlig hengelås henger arkitekturen og kildekoden til Bitvordr helt åpent på GitHub.',
+      avsnitt: [
+        'Mange forsøker å skape digital sikkerhet ved å gjemme selve døren og låsen i håp om at ingen finner dem. Vi gjør det motsatte. En skikkelig hengelås henger helt synlig på porten, hvor du kan se konstruksjonen, mekanismen og hvor den sitter, uten å kunne dirke den opp.',
+        'Filosofien vår bygger på Kerckhoffs’ prinsipp: Et system skal være sikkert selv om en angriper kjenner hele arkitekturen og hver eneste linje med kildekode. Derfor ligger koden og systemdesignet til Bitvordr åpent på GitHub, og navnene på hemmelighetene vises åpent her. Åpenheten gjør løsningen pedagogisk og etterprøvbar, og motiverer alle brukerne våre til å forstå og bruke Bitvordr. Det gir reell beskyttelse, også når autonome agenter allerede har lest hele kodebasen.',
+      ],
+    },
+    {
+      nr: '02',
+      tittel: 'Hemmelig nøkkel',
+      ingress: 'Når dørlåsen er synlig for alle, er det kun selve nøkkelen som gir adgang, og kun nøkkelen som gjemmes.',
+      avsnitt: [
+        'Når hele konstruksjonen rundt låsen er offentlig, er det selve nøkkelen som utgjør hele sikkerhetsbarrieren. Det betyr at nøkkelen aldri kan ligge i nærheten av låsen.',
+        'Derfor skal det ikke finnes passord, API-nøkler eller tokens i kildekoden, i Git eller i .env-filer. Masterkopien ligger hos Bitwarden. Etter at en verdi er lagt inn, vises den aldri igjen på skjermen. Drengen som trenger den, får den som en låst fil som bare den selv kan lese, utenfor Git, og leser den inn i arbeidsminnet (RAM) når den starter. Bitvordr skriver aldri verdiene i logger eller feilmeldinger.',
+      ],
+    },
+    {
+      nr: '03',
+      tittel: 'Målbevisste agenter',
+      ingress: 'Målbevisste agenter finner menneskelige snarveier på mikrosekunder. Smidige systemer uten manuelle passord fjerner bakveiene før de oppstår.',
+      avsnitt: [
+        'Den største trusselen i moderne sikkerhet er sjelden selve låsen, men bakveiene og de åpne vinduene som oppstår når sikkerhet blir tungvint for folk. Når systemer er kronglete, tyr mennesker til snarveier: gjenglemte .env-filer, regneark med hemmeligheter eller gjenbruk av manuelle passord. Målbevisste, autonome agenter med onde hensikter skanner kontinuerlig og finner slike menneskelige glipper på mikrosekunder.',
+        'Derfor mener vi at brukervennlighet og åpenhet er helt avgjørende for ekte sikkerhet. Når verktøyene er smidige, intuitive og enkle å bruke riktig, blir de faktisk brukt, og behovet for usikre nødløsninger forsvinner av seg selv. Prinsippene våre:',
+      ],
+      punkter: [
+        [
+          'Sentralisert hemmelighetshåndtering med Bitvordr',
+          'Vi samler alle hemmeligheter i ett knutepunkt, med faste navn og én fast vei ut til drengene. Det gir ett oversiktlig kontrollpunkt: en ny nøkkel lagres ett sted og installeres på Raven med ett trykk.',
+        ],
+        [
+          'Ingen hemmeligheter i kode eller .env',
+          'Vi tillater ikke passord i kildekode, Git eller .env-filer. Hemmelighetene installeres som låste filer hos drengen som bruker dem, og leses inn i arbeidsminnet (RAM) når drengen starter.',
+        ],
+        [
+          'Klargjort for kortlivede hemmeligheter',
+          'Der tjenesten tillater det, bruker vi maskinelle tokens som lages på nytt ved hver bruk og varer i minutter eller timer, slik vi gjør med GitHub-appen og Tailscale. Fanger noen opp et slikt token, utløper det av seg selv i løpet av kort tid.',
+        ],
+      ],
+    },
+  ]
+
+  let dialog = $state<HTMLDialogElement>()
+  let valgtKort = $state<Kort | null>(null)
+  function lesMer(k: Kort) {
+    valgtKort = k
+    dialog?.showModal()
+  }
 
   async function last() {
     feil = null
@@ -65,29 +119,44 @@
   <section class="bv-helt">
     <span class="k15-kicker">Drengr · Hemmeligheter</span>
     <h1>Bitvordr</h1>
-    <p class="bv-helt-linje">Verdien går inn. Den kommer aldri ut igjen på skjermen.</p>
+    <p class="bv-helt-linje">Du legger inn verdien, systemet tar over. Ingen passord på avveie, og ingenting vises på skjerm.</p>
 
     <img class="bv-helt-bilde" src="bitvordr.jpg" alt="Bitvordr: en hvelvdør med runer og KODE15-ruten i midten" />
 
     <p class="bv-helt-ingress">
-      Masterkopien ligger i Bitwarden Secrets Manager, utenfor raven. Bitvordr legger hemmeligheter inn der, viser
-      navnene og leverer verdiene som filer til drengene.
+      Bitvordr holder masterkopien trygt i Bitwarden Secrets Manager i skyen og gir deg oversikt over nøkkelnavnene.
+      Verdiene installeres som låste filer hos drengen som bruker dem, slik at de aldri blir liggende i kildekode, logger
+      eller gjenglemte .env-filer.
     </p>
     <ol class="bv-steg">
-      <li>
-        <span class="k15-nummer">01 · Inn</span>
-        <p>Lim inn verdien, eller la Bitvordr generere den. Den lagres i Bitwarden og vises aldri igjen.</p>
-      </li>
-      <li>
-        <span class="k15-nummer">02 · Oversikt</span>
-        <p>Navnene vises per drengr og tjeneste, med dato og reserver. Et ufullstendig par markeres gult.</p>
-      </li>
-      <li>
-        <span class="k15-nummer">03 · Ut</span>
-        <p>Bitvordr leverer verdien som fil til drengen og prøver den mot tjenesten.</p>
-      </li>
+      {#each kort as k (k.nr)}
+        <li>
+          <span class="k15-nummer">{k.nr}</span>
+          <h2>{k.tittel}</h2>
+          <p>{k.ingress}</p>
+          <button type="button" class="bv-les-mer" onclick={() => lesMer(k)}>Les mer</button>
+        </li>
+      {/each}
     </ol>
   </section>
+
+  <dialog class="bv-dialog" bind:this={dialog} onclick={(e) => e.target === dialog && dialog?.close()} onclose={() => (valgtKort = null)}>
+    {#if valgtKort}
+      <div class="bv-dialog-topp">
+        <h2><span class="k15-nummer">{valgtKort.nr}</span> {valgtKort.tittel}</h2>
+        <button type="button" class="k15-btn k15-btn-secondary" onclick={() => dialog?.close()}>Lukk</button>
+      </div>
+      {#each valgtKort.avsnitt as a, i (i)}<p>{a}</p>{/each}
+      {#if valgtKort.punkter}
+        <ul>
+          {#each valgtKort.punkter as [t, tekst] (t)}<li><strong>{t}:</strong> {tekst}</li>{/each}
+        </ul>
+      {/if}
+      {#if valgtKort.nr === '01'}
+        <p><a href="https://github.com/KODE15AS/bitvordr" target="_blank" rel="noopener">Kildekoden til Bitvordr på GitHub</a></p>
+      {/if}
+    {/if}
+  </dialog>
 
   {#if modus}
     <p class="bv-status">
@@ -120,7 +189,7 @@
             tabindex={fane === f.id ? 0 : -1}
             onclick={() => {
               fane = f.id
-              skjema = null
+              utfylt = { consumer: '', service: '', par: 'USER', lesbar: '', nøkkel: ++teller }
             }}
           >
             <span class="k15-tab-title">{f.tittel}</span>
@@ -131,20 +200,11 @@
 
       <div class="k15-tab-panels">
         <div class="k15-tab-panel active bv-panel" role="tabpanel">
-          {#if skjema && full}
-            {#key skjema.nøkkel}
-              <Skjema
-                consumer={skjema.consumer}
-                service={skjema.service}
-                par={skjema.par}
-                roter={skjema.roter}
-                onlagret={last}
-                onlukk={() => (skjema = null)}
-              />
-            {/key}
-          {/if}
-
-          {#if !full && struktur}
+          {#if !full && struktur && fane === 'navn'}
+            <ul class="bv-liste bv-navneliste">
+              {#each navneliste as n (n)}<li><code>{n}</code></li>{/each}
+            </ul>
+          {:else if !full && struktur}
             {@const liste = fane === 'drengir' ? struktur.drengir : struktur.tjenester}
             {#each liste as g (g.navn)}
               <Gruppe tittel={g.navn} antall={fane === 'drengir' ? antall(g.medlemmer.length, 'tjeneste', 'tjenester') : antall(g.medlemmer.length, 'drengr', 'drengir')}>
@@ -157,7 +217,16 @@
             {/each}
           {:else if full && oversikt}
             {#if fane === 'navn'}
-              {#if !skjema}<Skjema onlagret={last} />{/if}
+              {#key utfylt.nøkkel}
+                <Skjema
+                  consumer={utfylt.consumer}
+                  service={utfylt.service}
+                  par={utfylt.par}
+                  lesbar={utfylt.lesbar}
+                  tjenester={tjenester.map(([t]) => t)}
+                  onlagret={last}
+                />
+              {/key}
               {#if oversikt.utenfor_standard > 0}
                 <p class="bv-merke bv-gul">
                   {oversikt.utenfor_standard} navn i prosjektet følger ikke standarden og vises ikke.
@@ -178,16 +247,15 @@
                     <thead>
                       <tr>
                         <th>{fane === 'drengir' ? 'Tjeneste' : 'Drengr'}</th>
-                        <th>Lesbart navn</th>
+                        <th>Navn</th>
                         <th>Bitwarden</th>
                         <th>Levert</th>
-                        <th>Prøvd</th>
                         <th></th>
                       </tr>
                     </thead>
                     <tbody>
                       {#each liste as p (`${p.consumer}/${p.service}/${p.lesbar_type}`)}
-                        <ParRad par={p} {vis} onroter={roter} onendret={last} />
+                        <ParRad par={p} {vis} onny={nyFraRad} onendret={last} />
                       {/each}
                     </tbody>
                   </table>

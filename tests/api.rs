@@ -65,7 +65,7 @@ async fn lagrer_par_uten_a_vise_verdien() {
 
     let (_, st) = kall(&t, Modus::Les, "GET", "/api/struktur", None).await;
     assert!(!st.contains(HEMMELIG) && !st.contains("sms") && !st.contains("opprettet"));
-    assert!(st.contains("kontakter") && st.contains("gatewayapi"));
+    assert!(st.contains("kontakter/gatewayapi/TOKEN-NAME") && st.contains("kontakter/gatewayapi/TOKEN-VALUE"));
 }
 
 #[tokio::test]

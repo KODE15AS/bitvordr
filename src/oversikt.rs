@@ -62,6 +62,8 @@ pub struct Oversikt {
 pub struct Struktur {
     pub drengir: Vec<Gruppe>,
     pub tjenester: Vec<Gruppe>,
+    /// Navnene etter standarden. Uten lesbare verdier og datoer.
+    pub navn: Vec<String>,
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -116,18 +118,20 @@ pub fn lag(oppforinger: &[Oppforing]) -> Oversikt {
     Oversikt { par, utenfor_standard }
 }
 
-/// Det offentlige utsnittet: bare hvilke drengir og tjenester som finnes.
+/// Det offentlige utsnittet: hvilke drengir, tjenester og navn som finnes.
 pub fn struktur(oppforinger: &[Oppforing]) -> Struktur {
     let mut drengir: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut tjenester: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut navn = BTreeSet::new();
     for n in oppforinger.iter().filter_map(|o| Navn::tolk(&o.navn).ok()) {
+        navn.insert(n.to_string());
         drengir.entry(n.consumer.clone()).or_default().insert(n.service.clone());
         tjenester.entry(n.service).or_default().insert(n.consumer);
     }
     let grupper = |m: BTreeMap<String, BTreeSet<String>>| {
         m.into_iter().map(|(navn, s)| Gruppe { navn, medlemmer: s.into_iter().collect() }).collect()
     };
-    Struktur { drengir: grupper(drengir), tjenester: grupper(tjenester) }
+    Struktur { drengir: grupper(drengir), tjenester: grupper(tjenester), navn: navn.into_iter().collect() }
 }
 
 #[cfg(test)]
@@ -186,11 +190,13 @@ mod prover {
     }
 
     #[test]
-    fn struktur_viser_bare_drengir_og_tjenester() {
+    fn struktur_viser_navn_men_ikke_lesbare_verdier_eller_datoer() {
         let liste = vec![
-            o("kontakter/postgres-raven/USER", 1, Some("kontakter")),
+            o("kontakter/postgres-raven/USER", 1, Some("kontakter-bruker")),
             o("kontakter/gatewayapi/TOKEN-VALUE", 1, None),
+            o("kontakter/gatewayapi/TOKEN-VALUE", 2, None),
             o("nokkel/gatewayapi/TOKEN-VALUE", 1, None),
+            o("drengr-gammel__ting__PASS", 1, None),
         ];
         let s = struktur(&liste);
         assert_eq!(s.drengir.len(), 2);
@@ -198,7 +204,11 @@ mod prover {
         assert_eq!(s.drengir[0].medlemmer, vec!["gatewayapi", "postgres-raven"]);
         assert_eq!(s.tjenester[0].navn, "gatewayapi");
         assert_eq!(s.tjenester[0].medlemmer, vec!["kontakter", "nokkel"]);
+        assert_eq!(
+            s.navn,
+            vec!["kontakter/gatewayapi/TOKEN-VALUE", "kontakter/postgres-raven/USER", "nokkel/gatewayapi/TOKEN-VALUE"]
+        );
         let json = serde_json::to_string(&s).unwrap();
-        assert!(!json.contains("USER") && !json.contains("opprettet"));
+        assert!(!json.contains("kontakter-bruker") && !json.contains("opprettet") && !json.contains("gammel"));
     }
 }

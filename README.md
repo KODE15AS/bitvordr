@@ -29,7 +29,7 @@ det får gjøre:
 
 | Port i containeren | Modus | Hva |
 |---|---|---|
-| 8000 | les | Bare strukturen: hvilke drenger og tjenester som har hemmeligheter. Ingen datoer, ingen lesbare navn, ingen skriving |
+| 8000 | les | Strukturen: hvilke drenger og tjenester som har hemmeligheter, og navnene etter standarden. Ingen lesbare verdier, ingen datoer, ingen skriving |
 | 8001 | full | Oversikten over parene og skjemaet for nye hemmeligheter og rotasjon |
 
 8001 publiseres bare på `127.0.0.1:8502` og nås over Tailscale (8447):
@@ -44,7 +44,7 @@ den nyeste gjelder.
 
 ## Levering
 
-«Lever» i flaten (`POST api/lever`) legger en ordre i køen: navn og mottaker,
+«Installer på Raven» i flaten (`POST api/lever`) legger en ordre i køen: navn og mottaker,
 aldri verdi. Leveringsskriptet på verten (`leverer/leverer.py`) henter
 ordrene med verdiene over Unix-socketen `run/leverer.sock` (rettighetene 600 i en
 mappe med 700, ikke publisert på noe nett), skriver filene og kvitterer.
@@ -106,7 +106,7 @@ Alle svar er JSON. Feil er `{"feil": "…"}`.
 | Kall | Lytter | Svar |
 |---|---|---|
 | `GET api/modus` | begge | `{"modus": "les" \| "full", "lager", "koblet"}` |
-| `GET api/struktur` | begge | `{"drengir": [{"navn", "medlemmer"}], "tjenester": […]}` |
+| `GET api/struktur` | begge | `{"drengir": [{"navn", "medlemmer"}], "tjenester": […], "navn": [navn, …]}` |
 | `GET api/oversikt` | full | `{"par": [par, …], "utenfor_standard"}` |
 | `POST api/lagre` | full | `{"lagret": [navn, …], "generert"}` |
 | `POST api/lever` | full | `{"ordre", "til"}`. Tar `{"consumer", "service", "par", "til"?}` |

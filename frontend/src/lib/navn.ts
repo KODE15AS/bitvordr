@@ -18,23 +18,28 @@ type Typeinfo = { lesbar: string; beskrivelse: string }
 export const TYPEINFO: Record<string, Typeinfo> = {
   USER: {
     lesbar: 'kontakter',
-    beskrivelse: 'Brukernavn og passord. USER er brukernavnet og vises i oversikten. PASS er passordet og vises aldri. Eksempel: en databasebruker i postgres.',
+    beskrivelse:
+      'Brukernavn og passord, for eksempel databasebrukeren til en drengr (mariadb/root, postgres/postgres). USER er brukernavnet og vises i oversikten. PASS er passordet og vises aldri. Lag passordet her med «Generer verdien», og sett det samme passordet i databasen.',
   },
   'API-KEY': {
     lesbar: 'nokkel-prod',
-    beskrivelse: 'Nøkkel-ID og nøkkelhemmelighet fra et API. API-KEY er ID-en og vises. API-SECRET er hemmeligheten og vises aldri. Eksempel: Opper eller Fiken.',
+    beskrivelse:
+      'Nøkkel-ID og hemmelighet fra et API eller en OAuth-klient, for eksempel fortigate/tailscale-les. API-KEY er ID-en (klient-ID) og vises i oversikten. API-SECRET er hemmeligheten og vises aldri. Begge lages hos tjenesten og limes inn her.',
   },
   'TOKEN-NAME': {
     lesbar: 'gateway-raven',
-    beskrivelse: 'Et navngitt token. TOKEN-NAME er navnet tokenet har hos tjenesten. TOKEN-VALUE er selve tokenet og vises aldri. Eksempel: Tailscale eller GatewayAPI.',
+    beskrivelse:
+      'Et token fra en tjeneste, for eksempel shared/zoo. TOKEN-NAME er navnet tokenet har hos tjenesten, slik at du finner det igjen der. TOKEN-VALUE er selve tokenet og vises aldri.',
   },
   'SECRET-NAME': {
     lesbar: 'webhook-fiken',
-    beskrivelse: 'Alt annet med én verdi: webhook-hemmelighet, databasestreng eller passord uten bruker. SECRET-NAME sier hva det er. SECRET-VALUE vises aldri.',
+    beskrivelse:
+      'Alt annet med én verdi: webhook-hemmelighet, sesjonsnøkkel eller passord uten bruker, for eksempel deploi-dns/webhook. SECRET-NAME sier hva det er. SECRET-VALUE vises aldri, og kan genereres her.',
   },
   'KEY-NAME': {
     lesbar: 'github-app',
-    beskrivelse: 'Nøkkelfiler: PEM til en GitHub-app, SSH-nøkkel eller sertifikat. KEY-NAME er navnet på nøkkelen. KEY-FILE er hele filinnholdet. Kan ikke genereres.',
+    beskrivelse:
+      'Nøkkelfiler: PEM til en GitHub-app, SSH-nøkkel eller sertifikat, for eksempel shared/github-kode15-raven-git. KEY-NAME er navnet på nøkkelen. KEY-FILE er hele filinnholdet, limt inn som det er. Kan ikke genereres.',
   },
 }
 

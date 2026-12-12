@@ -33,7 +33,7 @@ serveren det skal gjenreise.
    forbrukeren `shared`, aldri som kopier.
 4. **Hemmeligheter overskrives aldri.** Rotasjon lager en ny oppføring med
    samme navn. Den nyeste (opprettelsesdato) gjelder. Den gamle beholdes
-   som reserve til den nye er levert og prøvd, og slettes deretter av Jørn.
+   som reserve til den nye er levert og i bruk, og slettes deretter av Jørn.
 5. **Alltid i par:** et lesbart navn og en hemmelig verdi (se Typer).
 6. **Levering som filer, ikke miljøvariabler.** Miljøvariabler synes i
    `docker inspect` og `env`.
@@ -99,8 +99,9 @@ eller slette.
 - Filene ligger i `~/dev/<drengr>/secrets/<service>/<TYPE>`, med
   rettighetene 600, og `secrets/` er utelatt fra Git. Drengen monterer dem
   som Compose-secrets.
-- Etter levering prøves hemmeligheten mot tjenesten der det er mulig. Bare
-  svarkoden registreres.
+- Drengen tar en ny verdi i bruk først når den startes på nytt. Flaten sier
+  fra om det når leveringen er ferdig. Hemmeligheten prøves ikke mot
+  tjenesten (strøket 12.12.2026, kolonnen «Prøvd» er fjernet).
 
 ## Web-UI
 
@@ -112,16 +113,20 @@ eller slette.
   1. **Drengir:** én sammenleggbar gruppe per drengr.
   2. **Tjenester:** én sammenleggbar gruppe per tjeneste.
   3. **Navn og ny hemmelighet:** en ryddig liste over alle navn, og
-     skjemaet for å legge inn.
-- Hvert par vises på én rad, med tre tilstander: *lagret i Bitwarden*,
-  *levert til drengen* (dato) og *prøvd mot tjenesten* (svarkode).
+     skjemaet for å legge inn. I lesemodus heter fanen «Navn» og viser
+     bare listen.
+- Hvert par vises på én rad med fullt navn og den lesbare verdien, og to
+  tilstander: *lagret i Bitwarden* og *levert til drengen* (dato).
   Ufullstendige par markeres gult. Signalskalaen i profilen gjenbrukes for
   helse, og gjenbruken føres inn i profilen.
-- Skjemaet: «+ Ny» inne i en gruppe fyller ut consumer og service. Typen
+- Skjemaet: «+ Ny» på en gruppe hopper til «Navn og ny hemmelighet» med
+  drengen eller tjenesten utfylt. «+ Ny» på en rad fyller ut drengr,
+  tjeneste, par og den lesbare verdien; da gjenstår bare den nye hemmelige
+  verdien. Tjenesten velges fra en nedtrekksmeny eller skrives inn som ny. Typen
   velges med én knapp per par. Det ferdige navnet vises mens det bygges.
   Det lesbare navnet er synlig tekst; verdien er et tomt, maskert felt
-  uten autofyll og stavekontroll, som tømmes etter lagring. «Roter» på en
-  rad åpner skjemaet med navnet utfylt.
+  uten autofyll og stavekontroll, som tømmes etter lagring. Lagring legger
+  verdien bare i Bitwarden. «Installer på Raven» på raden leverer den.
 - Komponenter som mangler i `webprofil-kode15` (sammenleggbar gruppe,
   tett tabell, statusmerke, skrivefelt) legges inn i profilen, ikke lokalt.
 - Tekst etter skrivestilen: «Lim inn verdien.», «Lagret. Verdien kan ikke
@@ -131,8 +136,10 @@ eller slette.
 ## Tilgang
 
 - **Nå:** lesemodus på web i `web-gateway` (bare GET/HEAD, headeren
-  `X-K15-Modus: les` skjuler knappene). Offentlig visning viser bare
-  struktur (drengr og tjeneste). Helse og datoer krever innlogging, og
+  `X-K15-Modus: les` skjuler knappene). Offentlig visning viser
+  struktur (drengr og tjeneste) og alle navn (besluttet av Jørn
+  12.12.2026, Kerckhoffs: navnene er låsen, verdiene er nøkkelen). Lesbare
+  verdier vises ikke offentlig. Helse og datoer krever innlogging, og
   vises til da bare over Tailscale. All skriving over Tailscale.
 - **Senere:** felles innlogging gjennom `nokkel`, rollen «super admin» fra
   `kontakter`. Da gjelder:

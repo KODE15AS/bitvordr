@@ -8,17 +8,20 @@
     consumer?: string
     service?: string
     par?: string
-    roter?: boolean
+    lesbar?: string
+    tjenester: string[]
     onlagret: () => void
-    onlukk?: () => void
   }
-  let { consumer = '', service = '', par = 'USER', roter = false, onlagret, onlukk }: Props = $props()
+  let { consumer = '', service = '', par = 'USER', lesbar: lesbarFra = '', tjenester, onlagret }: Props = $props()
+
+  const NY = '__ny'
 
   // Feltene starter med verdiene skjemaet ble åpnet med, og redigeres her.
   let c = $state(untrack(() => consumer))
   let s = $state(untrack(() => service))
   let p = $state(untrack(() => par))
-  let lesbar = $state('')
+  let lesbar = $state(untrack(() => lesbarFra))
+  let nyTjeneste = $state(untrack(() => tjenester.length === 0 || (service !== '' && !tjenester.includes(service))))
   let verdi = $state('')
   let generer = $state(false)
   let sender = $state(false)
@@ -27,11 +30,16 @@
   const hemmelig = $derived(makker(p))
   const erFil = $derived(hemmelig === 'KEY-FILE')
   const info = $derived(TYPEINFO[p])
-  const gyldig = $derived(erLedd(c) && erLedd(s) && (roter || lesbar.trim() !== '') && (generer || verdi.trim() !== ''))
+  const gyldig = $derived(erLedd(c) && erLedd(s) && lesbar.trim() !== '' && (generer || verdi.trim() !== ''))
 
   $effect(() => {
     if (erFil) generer = false
   })
+
+  function velgTjeneste(v: string) {
+    nyTjeneste = v === NY
+    s = nyTjeneste ? '' : v
+  }
 
   async function lagre(e: SubmitEvent) {
     e.preventDefault()
@@ -43,12 +51,12 @@
         consumer: c,
         service: s,
         par: p,
-        lesbar: lesbar.trim() || null,
+        lesbar: lesbar.trim(),
         verdi: generer ? null : verdi,
         generer,
       })
       melding = {
-        tekst: svar.generert ? 'Lagret. Verdien er generert og kan ikke vises.' : 'Lagret. Verdien kan ikke vises igjen.',
+        tekst: `${svar.generert ? 'Lagret. Verdien er generert og kan ikke vises.' : 'Lagret. Verdien kan ikke vises igjen.'} Drengen får den først når du trykker «Installer på Raven» på raden.`,
         feil: false,
       }
       onlagret()
@@ -63,34 +71,37 @@
 </script>
 
 <form class="bv-skjema k15-card" onsubmit={lagre} autocomplete="off">
-  <div class="bv-skjema-topp">
-    <h3>{roter ? 'Roter' : 'Ny hemmelighet'}</h3>
-    {#if onlukk}
-      <button type="button" class="k15-btn k15-btn-secondary" onclick={onlukk}>Lukk</button>
-    {/if}
-  </div>
+  <h3>Ny hemmelighet</h3>
 
   <div class="bv-felter">
     <label>
       <span>Drengr</span>
-      <input bind:value={c} placeholder={EKSEMPEL.consumer} spellcheck="false" autocapitalize="off" readonly={roter} />
+      <input bind:value={c} placeholder={EKSEMPEL.consumer} spellcheck="false" autocapitalize="off" />
     </label>
-    <label>
-      <span>Tjeneste</span>
-      <input bind:value={s} placeholder={EKSEMPEL.service} spellcheck="false" autocapitalize="off" readonly={roter} />
-    </label>
+    <div class="bv-felt">
+      <label>
+        <span>Tjeneste</span>
+        {#if tjenester.length > 0}
+          <select value={nyTjeneste ? NY : s} onchange={(e) => velgTjeneste(e.currentTarget.value)}>
+            {#if !nyTjeneste && s === ''}<option value="" disabled>Velg tjeneste</option>{/if}
+            {#each tjenester as t (t)}<option value={t}>{t}</option>{/each}
+            <option value={NY}>Ny tjeneste …</option>
+          </select>
+        {/if}
+      </label>
+      {#if nyTjeneste}
+        <input
+          bind:value={s}
+          placeholder={EKSEMPEL.service}
+          aria-label="Navn på ny tjeneste"
+          spellcheck="false"
+          autocapitalize="off"
+        />
+      {/if}
+    </div>
   </div>
 
-  <div class="bv-navn" aria-label="Navnene som lagres">
-    {#each [p, hemmelig] as typ (typ)}
-      <code>
-        {#each forhandsvis(c, s, typ) as ledd, i (i)}{#if i > 0}<span class="bv-skille">/</span>{/if}<span
-            class:bv-eksempel={ledd.eksempel}
-            class:bv-type={i === 2}>{ledd.tekst}</span
-          >{/each}
-      </code>
-    {/each}
-  </div>
+  <p class="bv-typeinfo" aria-live="polite">{info.beskrivelse}</p>
 
   <div class="bv-typer" role="group" aria-label="Type">
     {#each PAR as [l, h] (l)}
@@ -98,16 +109,13 @@
         type="button"
         class="k15-btn {p === l ? 'k15-btn-primary' : 'k15-btn-secondary'}"
         aria-pressed={p === l}
-        disabled={roter && p !== l}
         onclick={() => (p = l)}>{l} / {h}</button
       >
     {/each}
   </div>
 
-  <p class="bv-typeinfo" aria-live="polite">{info.beskrivelse}</p>
-
   <label>
-    <span>{p}{roter ? ' (tomt: behold det som ligger der)' : ''}</span>
+    <span>{p}</span>
     <input bind:value={lesbar} placeholder={info.lesbar} spellcheck="false" autocapitalize="off" />
   </label>
 
@@ -148,6 +156,21 @@
       <span>Generer verdien</span>
     </label>
   {/if}
+
+  <div class="bv-navn" aria-label="Navnene som lagres">
+    <span class="bv-navn-forklaring">
+      Lagres i Bitwarden under disse navnene. «Installer på Raven» legger dem som filer i
+      <code>secrets/{s || EKSEMPEL.service}/</code> hos drengen.
+    </span>
+    {#each [p, hemmelig] as typ (typ)}
+      <code>
+        {#each forhandsvis(c, s, typ) as ledd, i (i)}{#if i > 0}<span class="bv-skille">/</span>{/if}<span
+            class:bv-eksempel={ledd.eksempel}
+            class:bv-type={i === 2}>{ledd.tekst}</span
+          >{/each}
+      </code>
+    {/each}
+  </div>
 
   <div class="bv-handling">
     <button type="submit" class="k15-btn k15-btn-primary" disabled={!gyldig || sender}>Lagre</button>

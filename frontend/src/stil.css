@@ -1,5 +1,5 @@
 /* Bare --k15-* (norm «web-profil»). Sammenleggbar gruppe, tett tabell,
-   statusmerke og skrivefelt skal inn i profilen og fjernes herfra da. */
+   statusmerke, skrivefelt og popup skal inn i profilen og fjernes herfra da. */
 
 .k15-page { margin: 0; }
 
@@ -69,7 +69,41 @@
   text-transform: uppercase;
   color: var(--k15-beige);
 }
-.bv-steg p { margin: 6px 0 0; font-size: 14px; color: var(--k15-flate); }
+.bv-steg li { display: flex; flex-direction: column; }
+.bv-steg h2 { margin: 4px 0 0; font-size: 18px; color: var(--k15-hvit); }
+.bv-steg p { margin: 6px 0 0; font-size: 14px; color: var(--k15-flate); flex: 1; }
+.bv-les-mer {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--k15-beige);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.bv-les-mer:focus-visible { outline: 2px solid var(--k15-beige); outline-offset: 2px; }
+
+/* Popup for «Les mer» */
+.bv-dialog {
+  max-width: min(680px, calc(100vw - 32px));
+  border: 0;
+  border-top: 3px solid var(--k15-beige);
+  border-radius: var(--k15-radius-kort);
+  padding: 22px 26px;
+  background: var(--k15-hvit);
+  color: var(--k15-tekst);
+  line-height: 1.55;
+}
+.bv-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.bv-dialog-topp { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.bv-dialog h2 { margin: 0; font-size: 22px; color: var(--k15-blaagraa-mork); }
+.bv-dialog .k15-nummer { color: var(--k15-noytralgraa); margin-right: 6px; }
+.bv-dialog p, .bv-dialog li { font-size: 15px; }
+.bv-dialog ul { padding-left: 20px; display: grid; gap: 8px; }
 
 .k15-tab-panel.active.bv-panel { display: block; }
 
@@ -143,6 +177,7 @@
   margin-right: 6px;
 }
 .bv-lesbar { margin-left: 8px; }
+.bv-etter { flex-basis: 100%; font-size: 13px; color: var(--k15-signal-gronn); }
 
 .bv-liste { margin: 0; padding-left: 18px; color: var(--k15-tekst); }
 .bv-navneliste { margin-top: 18px; columns: 2 320px; }
@@ -156,7 +191,9 @@ code { font-size: 13px; color: var(--k15-tekst); }
 .bv-felter { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .bv-skjema label { display: grid; gap: 4px; font-size: 13px; }
 .bv-skjema label > span { color: var(--k15-blaagraa-mork); font-family: var(--k15-font-heading); }
+.bv-felt { display: grid; gap: 6px; align-content: start; }
 .bv-skjema input:not([type='checkbox']),
+.bv-skjema select,
 .bv-skjema textarea {
   font: inherit;
   font-size: 14px;
@@ -167,6 +204,7 @@ code { font-size: 13px; color: var(--k15-tekst); }
   padding: 8px 10px;
 }
 .bv-skjema input:focus-visible,
+.bv-skjema select:focus-visible,
 .bv-skjema textarea:focus-visible { outline: 2px solid var(--k15-blaagraa-mork); outline-offset: 1px; }
 .bv-skjema input[readonly] { background: var(--k15-flate); }
 .bv-maskert { -webkit-text-security: disc; font-family: var(--k15-font-body); }
@@ -178,6 +216,9 @@ code { font-size: 13px; color: var(--k15-tekst); }
 .bv-navn .bv-eksempel { color: var(--k15-noytralgraa); font-style: italic; }
 .bv-navn .bv-type { font-weight: 600; }
 .bv-navn .bv-skille { color: var(--k15-noytralgraa); margin: 0 2px; }
+.bv-navn-forklaring { font-size: 13px; color: var(--k15-noytralgraa); margin-bottom: 4px; }
+.bv-navn-forklaring code { font-size: 13px; }
+.bv-handling .bv-merke { white-space: normal; }
 .bv-typeinfo {
   margin: 0;
   padding: 10px 14px;
@@ -195,6 +236,5 @@ code { font-size: 13px; color: var(--k15-tekst); }
   .bv-helt h1 { font-size: 34px; }
   .bv-helt-linje { font-size: 17px; }
   .bv-helt-bilde { width: min(240px, 100%); margin: 20px auto; }
-  .bv-tabell th:nth-child(4), .bv-tabell td:nth-child(4),
-  .bv-tabell th:nth-child(5), .bv-tabell td:nth-child(5) { display: none; }
+  .bv-tabell th:nth-child(3), .bv-tabell td:nth-child(3) { display: none; }
 }

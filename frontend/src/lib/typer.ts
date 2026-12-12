@@ -24,6 +24,6 @@ export type Oversikt = { par: Par[]; utenfor_standard: number }
 
 export type Gruppe = { navn: string; medlemmer: string[] }
 
-export type Struktur = { drengir: Gruppe[]; tjenester: Gruppe[] }
+export type Struktur = { drengir: Gruppe[]; tjenester: Gruppe[]; navn: string[] }
 
 export type Lagret = { lagret: string[]; generert: boolean }
