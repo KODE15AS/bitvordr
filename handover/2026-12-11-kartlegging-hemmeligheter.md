@@ -85,7 +85,8 @@ filene under `~/.config/` er slettet eller strippet.
       09.11 ble først committet som det var (`6ba5d67`, Jørns valg). Signal kjører som 1000:1000.
       Leveringen finner nå repo-mapper med store bokstaver (bitvordr `b127cd3`).
 - [x] **raven-platform**: `shared/github-kode15-raven-git` levert, `mint-token.sh` leser fra
-      `secrets/` (`0711e32`). Installasjonen ser 1 repo (var 9 den 04.12; likt med de gamle filene).
+      `secrets/` (`0711e32`). Skriptet tok første installasjon (nå Ravnkodr, 1 repo); velger nå
+      KODE15AS eller `GH_ORG` (37 repoer). Appen er installert i alle sju org-er (Jørn 12.12).
 
 ## Lærdom ved flytting
 
@@ -125,5 +126,4 @@ Om verdiene faktisk er like, sjekkes par for par.
 - [ ] Avgjør EPP-kodene og STW-snapshotene i `~/.config/mcp/`: gyldige inn i Bitvordr, resten slettes
 - [x] `~/.config/ravto-brukere/christer.txt`: midlertidig konto som slettes; følges ikke opp (Jørn 12.12.2026)
 - [ ] Mariadb: databasen og brukeren `studio15` ligger fortsatt i instansen etter pensjoneringen
-- [ ] GitHub-appen `kode15-raven-git` ser 1 repo; sjekk installasjonens repo-utvalg
 - [ ] Tailscale API-nøkkelen (`fortigate/tailscale`) utløper 2027-01-10
