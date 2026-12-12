@@ -61,18 +61,31 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 
 ### Runde 4: infrastruktur
 
-- [ ] **fortigate**: admin (`FORTIGATE_ADMIN_USER`, `FORTIGATE_ADMIN_PASS`), api (`TF_VAR_fortigate_api_token`), lesetoken (`FORTIGATE_READ_TOKEN`), tailscale (`TAILSCALE_API_TOKEN`)
-- [ ] **WifiOmada**: omada (`OMADA_ADMIN_USER`, `OMADA_ADMIN_PASSWORD`), eap650 (`EAP650_ADMIN_USER`, `EAP650_ADMIN_PASSWORD`), wifi (`KODE15_WIFI_PASSWORD`)
-- [ ] **postgres**: `POSTGRES_PASSWORD`, `secrets/kontakter.env`
-- [ ] **mariadb**: root (`MARIADB_ROOT_PASSWORD`), bruker (`MARIADB_USER`, `MARIADB_PASSWORD`)
-- [ ] **wordpress-kode15-no**: database (`WORDPRESS_DB_PASSWORD`)
-- [ ] **deploi-dns**: deploi (`DEPLOI_USERNAME`, `DEPLOI_PASSWORD` i `~/.config/mcp/deploi.env`), webhook (`WEBHOOK_SECRET` i `~/.config/mcp/deploi-dns-webhook.env`)
-- [ ] **mcp-import**: inwx (`INWX_USERNAME`, `INWX_PASSWORD` i `~/.config/mcp/inwx.env`)
-- [ ] **raven-platform**: github-app `kode15-raven-git` (`~/.config/github/kode15-raven-git.app-id` + `.pem`)
-- [ ] **raven-project-a-kclaslibrary**: zoo (`ZOO_API_TOKEN`)
-- [ ] **raven-project-c-masskette**: zoo (`ZOO_API_TOKEN`)
-- [ ] **raven-project-d-stackup**: zoo (`ZOO_API_TOKEN`)
-- [ ] **elduro**: `ELDURO_DB_URL`, sjekk først om den inneholder passord
+Ferdig 11.–12.12.2026. Alle er prøvd mot tjenesten etter flyttingen, og `.env` eller
+filene under `~/.config/` er slettet eller strippet.
+
+- [x] **raven-project-a, -c, -d**: `shared/zoo` (a `c80e815`, c `360ee91`, d `662b605`).
+      Masskette eksporterer tokenet fra secret-fila foran `zoo`/`uvicorn`. Zoo `/user` 200.
+- [x] **mariadb**: `mariadb/root` (`2840ab7`). `MARIADB_ROOT_PASSWORD_FILE`; `backup-db.sh`
+      bruker `MYSQL_PWD` fra fila. Brukeren `studio15` i `.env` var bare init-verdi (arkivert som
+      `studio15/mariadb`). Backup kjørt og grønn.
+- [x] **wordpress-kode15-no**: `wordpress-kode15-no/mariadb` (`1050620`). Entrypoint leser fila som
+      root og eksporterer; PHP kjører som www-data. erbium.no 200.
+- [x] **elduro**: `elduro/mariadb` (`afda1b8`). URL-en er nå uten passord; `ELDURO_DB_PASSORD_FIL`.
+- [x] **postgres**: `postgres/postgres` (`e4f9d69`). Entrypoint-innpakning (postgres leser
+      passordet både som root og som postgres). `sjekk.sh` grønn med egen prøvepassordfil.
+      `secrets/kontakter.env` slettet (lik `kontakter/postgres`).
+- [x] **deploi-dns**: `deploi-dns/deploi` og `deploi-dns/webhook` (`b31706c`). Sync mot Deploi
+      (14 domener) og webhook-signatur prøvd.
+- [x] **mcp-import**: `mcp-import/inwx` (`e90cfe0`). INWX-innlogging 1000.
+- [x] **fortigate**: `fortigate/admin`, `terraform`, `ui-les`, `tailscale` (`db13736`). Kjøreskriptet
+      lagrer nye API-nøkler rett i Bitvordr (faller tilbake til `.env` hvis Bitvordr ikke svarer).
+      Konfig via containeren, terraform-token og Tailscale-status prøvd.
+- [x] **WifiOmada**: `wifiomada/omada`, `eap650`, `kode15-wifi` (`3810570`). Signal-arbeidet fra
+      09.11 ble først committet som det var (`6ba5d67`, Jørns valg). Signal kjører som 1000:1000.
+      Leveringen finner nå repo-mapper med store bokstaver (bitvordr `b127cd3`).
+- [x] **raven-platform**: `shared/github-kode15-raven-git` levert, `mint-token.sh` leser fra
+      `secrets/` (`0711e32`). Installasjonen ser 1 repo (var 9 den 04.12; likt med de gamle filene).
 
 ## Lærdom ved flytting
 
@@ -89,8 +102,8 @@ Om verdiene faktisk er like, sjekkes par for par.
 
 - GatewayAPI: nokkel og kodelader har samme token. Kontakter har sitt eget
   (sjekket med hash 11.12.2026), og det er lagret for seg.
-- Databasepassordet til kontakter ligger også i `postgres/secrets/kontakter.env`.
-  Avgjøres i runde 4: postgres bør lese `kontakter/postgres/PASS` i stedet.
+- Databasepassordet til kontakter lå også i `postgres/secrets/kontakter.env`.
+  Slettet 11.12.2026; `ny-database.sh` sin fil skal flyttes til Bitvordr og slettes.
 - ZOO: raven-project-a, -c, -d
 - LiteLLM master og Anthropic: studio15 (kontroll-server, proxy), studio15-light
 - LLM-nøkkel, TURN-passord, Opper: cadifai, studio (TURN også studio15-light)
@@ -103,9 +116,14 @@ Om verdiene faktisk er like, sjekkes par for par.
 
 ## Opprydding og avgjørelser for Jørn
 
-- [ ] Slett gamle sikkerhetskopier med hemmeligheter: `kodelader/.env.bak-sandkasse-20260821-134816`, `~/.config/wifiomada.env.bak`, `~/.config/ravto-brukere/wifiomada.env.bak`
+- [ ] Slett gamle sikkerhetskopier med hemmeligheter: `kodelader/.env.bak-sandkasse-20260821-134816`
+      (`~/.config/wifiomada.env.bak` slettet 12.12.2026, den var lik `.env`)
 - [ ] Avklar dublett: `epost/app/.env` har samme nøkler som `epost/.env`
 - [ ] Trekk tilbake og slett `~/.config/github/token` og `token-kode15` (94 tegn, trolig gamle Bitwarden-tokener) i etappe 4
 - [ ] Legg `age.key` for mariadb og postgres i Bitwarden som masterkopi utenfor raven (leveres ikke)
 - [ ] Avgjør TLS-nøklene i `certs/` (studio, studio15-light, cadifai): fornye heller enn å lagre
-- [ ] Avgjør EPP-kodene i `~/.config/mcp/` og `~/.config/ravto-brukere/christer.txt`: gyldige inn i Bitvordr, resten slettes
+- [ ] Avgjør EPP-kodene og STW-snapshotene i `~/.config/mcp/`: gyldige inn i Bitvordr, resten slettes
+- [x] `~/.config/ravto-brukere/christer.txt`: midlertidig konto som slettes; følges ikke opp (Jørn 12.12.2026)
+- [ ] Mariadb: databasen og brukeren `studio15` ligger fortsatt i instansen etter pensjoneringen
+- [ ] GitHub-appen `kode15-raven-git` ser 1 repo; sjekk installasjonens repo-utvalg
+- [ ] Tailscale API-nøkkelen (`fortigate/tailscale`) utløper 2027-01-10
