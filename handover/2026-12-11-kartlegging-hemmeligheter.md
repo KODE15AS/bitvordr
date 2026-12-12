@@ -126,4 +126,8 @@ Om verdiene faktisk er like, sjekkes par for par.
 - [ ] Avgjør EPP-kodene og STW-snapshotene i `~/.config/mcp/`: gyldige inn i Bitvordr, resten slettes
 - [x] `~/.config/ravto-brukere/christer.txt`: midlertidig konto som slettes; følges ikke opp (Jørn 12.12.2026)
 - [ ] Mariadb: databasen og brukeren `studio15` ligger fortsatt i instansen etter pensjoneringen
-- [ ] Tailscale API-nøkkelen (`fortigate/tailscale`) utløper 2027-01-10
+- [x] Tailscale: byttet til OAuth-klientene `fortigate/tailscale-les` og `fortigate/tailscale-acl`
+      (12.12.2026, fortigate `19c41ae`, `ebfbb6f`), som ikke utløper. Prøvd: statusfanen og `/acl/validate`.
+- [ ] Trekk tilbake den gamle API-nøkkelen `kEK3iQhY8a11CNTRL` i Tailscale (Settings → Keys) og slett
+      `fortigate/tailscale` i Bitwarden; da slettes også `fortigate/secrets/tailscale/`
+- [ ] Lag `fortigate/tailscale-acl` på nytt uten `devices:posture_attributes` (skriving, trengs ikke)
