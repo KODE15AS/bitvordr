@@ -56,11 +56,36 @@
   padding: 0;
   text-align: left;
 }
-.bv-steg li {
+.bv-steg li { display: flex; }
+
+/* Kortet er én knapp og følger k15-rute: hover fyller med blågrå mørk,
+   teksten blir hvit og kortet løftes 4px. Bare med ekte pekere. */
+.bv-kort {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
   border: 1px solid var(--k15-blaagraa-mork);
   border-top: 3px solid var(--k15-beige);
   border-radius: 10px;
   padding: 14px 16px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+.bv-kort:focus-visible { outline: 2px solid var(--k15-beige); outline-offset: 2px; }
+@media (hover: hover) {
+  .bv-kort:hover {
+    transform: translateY(-4px);
+    background: var(--k15-blaagraa-mork);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .bv-kort:hover h2,
+  .bv-kort:hover p,
+  .bv-kort:hover .k15-nummer,
+  .bv-kort:hover .bv-les-mer { color: var(--k15-hvit); }
 }
 .bv-steg .k15-nummer {
   font-family: var(--k15-font-heading);
@@ -69,23 +94,16 @@
   text-transform: uppercase;
   color: var(--k15-beige);
 }
-.bv-steg li { display: flex; flex-direction: column; }
-.bv-steg h2 { margin: 4px 0 0; font-size: 18px; color: var(--k15-hvit); }
-.bv-steg p { margin: 6px 0 0; font-size: 14px; color: var(--k15-flate); flex: 1; }
+.bv-steg h2 { margin: 4px 0 0; font-size: 18px; color: var(--k15-hvit); transition: color 0.25s; }
+.bv-steg p { margin: 6px 0 0; font-size: 14px; color: var(--k15-flate); flex: 1; transition: color 0.25s; }
 .bv-les-mer {
-  align-self: flex-start;
   margin-top: 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
   font-size: 13px;
   color: var(--k15-beige);
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: pointer;
+  transition: color 0.25s;
 }
-.bv-les-mer:focus-visible { outline: 2px solid var(--k15-beige); outline-offset: 2px; }
 
 /* Popup for «Les mer» */
 .bv-dialog {

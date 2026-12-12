@@ -131,10 +131,12 @@
     <ol class="bv-steg">
       {#each kort as k (k.nr)}
         <li>
-          <span class="k15-nummer">{k.nr}</span>
-          <h2>{k.tittel}</h2>
-          <p>{k.ingress}</p>
-          <button type="button" class="bv-les-mer" onclick={() => lesMer(k)}>Les mer</button>
+          <button type="button" class="bv-kort" onclick={() => lesMer(k)} aria-haspopup="dialog">
+            <span class="k15-nummer">{k.nr}</span>
+            <h2>{k.tittel}</h2>
+            <p>{k.ingress}</p>
+            <span class="bv-les-mer">Les mer</span>
+          </button>
         </li>
       {/each}
     </ol>
