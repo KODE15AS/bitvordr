@@ -2,9 +2,10 @@
   import { api, ApiFeil } from '../lib/api'
   import { dato, leveringsmerke, mangler } from '../lib/navn'
   import type { Par } from '../lib/typer'
+  import Laast from './Laast.svelte'
 
-  type Props = { par: Par; vis: 'consumer' | 'service'; onny: (p: Par) => void; onendret: () => void }
-  let { par, vis, onny, onendret }: Props = $props()
+  type Props = { par: Par; vis: 'consumer' | 'service'; laast: boolean; onny: (p: Par) => void; onendret: () => void }
+  let { par, vis, laast, onny, onendret }: Props = $props()
 
   const mangel = $derived(mangler(par))
   const reserver = $derived((par.hemmelig?.versjoner ?? 1) - 1)
@@ -71,9 +72,14 @@
     {#if velgTil}
       <input class="bv-til" bind:value={til} placeholder="drengr" aria-label="Installer hos drengr" spellcheck="false" autocapitalize="off" />
     {/if}
-    <button type="button" class="k15-btn k15-btn-secondary" disabled={!!mangel || sender || (velgTil && !til)} onclick={lever}
-      >Installer på Raven</button
-    >
-    <button type="button" class="k15-btn k15-btn-secondary" onclick={() => onny(par)}>+ Ny</button>
+    <Laast {laast} side="foran">
+      <button
+        type="button"
+        class="k15-btn k15-btn-secondary"
+        disabled={laast || !!mangel || sender || (velgTil && !til)}
+        onclick={lever}>Installer på Raven</button
+      >
+      <button type="button" class="k15-btn k15-btn-secondary" disabled={laast} onclick={() => onny(par)}>+ Ny</button>
+    </Laast>
   </td>
 </tr>

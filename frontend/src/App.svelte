@@ -2,8 +2,9 @@
   import { onMount } from 'svelte'
   import { api, ApiFeil } from './lib/api'
   import { alleNavn, antall, grupper } from './lib/navn'
-  import type { Modus, Oversikt, Par, Struktur } from './lib/typer'
+  import type { Modus, Oversikt, Par } from './lib/typer'
   import Gruppe from './komponenter/Gruppe.svelte'
+  import Laast, { KUN_TAILSCALE } from './komponenter/Laast.svelte'
   import ParRad from './komponenter/ParRad.svelte'
   import Skjema from './komponenter/Skjema.svelte'
 
@@ -12,7 +13,7 @@
 
   let modus = $state<Modus | null>(null)
   let oversikt = $state<Oversikt | null>(null)
-  let struktur = $state<Struktur | null>(null)
+  let tailscale = $state<'sjekker' | 'ja' | 'nei'>('sjekker')
   let feil = $state<string | null>(null)
   let fane = $state<Fane>('drengir')
   let teller = 0
@@ -21,13 +22,33 @@
   const drengir = $derived(oversikt ? grupper(oversikt.par, 'consumer') : [])
   const tjenester = $derived(oversikt ? grupper(oversikt.par, 'service') : [])
   const full = $derived(modus?.modus === 'full')
-  const navneliste = $derived(full ? (oversikt ? alleNavn(oversikt.par) : []) : (struktur?.navn ?? []))
+  const navneliste = $derived(oversikt ? alleNavn(oversikt.par) : [])
 
   const faner = $derived([
-    { id: 'drengir' as Fane, tittel: 'Drengir', sub: antall(full ? drengir.length : (struktur?.drengir.length ?? 0), 'drengr', 'drengir') },
-    { id: 'tjenester' as Fane, tittel: 'Tjenester', sub: antall(full ? tjenester.length : (struktur?.tjenester.length ?? 0), 'tjeneste', 'tjenester') },
-    { id: 'navn' as Fane, tittel: full ? 'Navn og ny hemmelighet' : 'Navn', sub: antall(navneliste.length, 'navn', 'navn') },
+    { id: 'drengir' as Fane, tittel: 'Drengir', sub: antall(drengir.length, 'drengr', 'drengir') },
+    { id: 'tjenester' as Fane, tittel: 'Tjenester', sub: antall(tjenester.length, 'tjeneste', 'tjenester') },
+    { id: 'navn' as Fane, tittel: 'Navn og ny hemmelighet', sub: antall(navneliste.length, 'navn', 'navn') },
   ])
+
+  // Lesemodus på åpent web: nettleseren når Tailscale-adressen bare når den selv er på tailnettet.
+  function sjekkTailscale() {
+    const url = modus?.full_url
+    if (full || !url || tailscale === 'ja') return
+    const bilde = new Image()
+    const tid = setTimeout(() => {
+      bilde.src = ''
+      tailscale = 'nei'
+    }, 4000)
+    bilde.onload = () => {
+      clearTimeout(tid)
+      tailscale = 'ja'
+    }
+    bilde.onerror = () => {
+      clearTimeout(tid)
+      tailscale = 'nei'
+    }
+    bilde.src = new URL(`kode15-app-logo.png?t=${Date.now()}`, url).href
+  }
 
   function åpne(consumer: string, service: string, par = 'USER', lesbar = '') {
     utfylt = { consumer, service, par, lesbar, nøkkel: ++teller }
@@ -93,14 +114,17 @@
     feil = null
     try {
       modus = await api.hent<Modus>('api/modus')
-      if (modus.modus === 'full') oversikt = await api.hent<Oversikt>('api/oversikt')
-      else struktur = await api.hent<Struktur>('api/struktur')
+      oversikt = await api.hent<Oversikt>('api/oversikt')
     } catch (e) {
       feil = e instanceof ApiFeil ? e.message : 'Noe gikk galt.'
     }
   }
 
-  onMount(last)
+  onMount(() => {
+    last().then(sjekkTailscale)
+    window.addEventListener('focus', sjekkTailscale)
+    return () => window.removeEventListener('focus', sjekkTailscale)
+  })
 </script>
 
 <header class="k15-header">
@@ -167,10 +191,28 @@
       {:else}
         <span class="bv-merke bv-gul">Ikke koblet til {modus.lager}</span>
       {/if}
-      {#if !full}<span class="bv-merke">Lesemodus</span>{/if}
+      {#if full}
+        <span class="bv-merke">Full modus over Tailscale</span>
+      {:else}
+        <span class="bv-merke">Lesemodus</span>
+        {#if modus.full_url}
+          {#if tailscale === 'ja'}
+            <a class="k15-btn k15-btn-primary bv-liten" href={modus.full_url}>Åpne full modus</a>
+          {:else}
+            <Laast
+              laast
+              tips={tailscale === 'sjekker'
+                ? 'Sjekker om du er på Tailscale …'
+                : 'Krever Tailscale. Koble til Tailscale, så blir knappen aktiv.'}
+            >
+              <button type="button" class="k15-btn k15-btn-primary bv-liten" disabled>Åpne full modus</button>
+            </Laast>
+          {/if}
+        {/if}
+      {/if}
     </p>
     {#if !full}
-      <p class="bv-lesemodus">Lesemodus. Skriving gjøres over Tailscale.</p>
+      <p class="bv-lesemodus">Du ser det samme som over Tailscale, men kan ikke endre noe her. {KUN_TAILSCALE}</p>
     {/if}
   {/if}
 
@@ -202,22 +244,7 @@
 
       <div class="k15-tab-panels">
         <div class="k15-tab-panel active bv-panel" role="tabpanel">
-          {#if !full && struktur && fane === 'navn'}
-            <ul class="bv-liste bv-navneliste">
-              {#each navneliste as n (n)}<li><code>{n}</code></li>{/each}
-            </ul>
-          {:else if !full && struktur}
-            {@const liste = fane === 'drengir' ? struktur.drengir : struktur.tjenester}
-            {#each liste as g (g.navn)}
-              <Gruppe tittel={g.navn} antall={fane === 'drengir' ? antall(g.medlemmer.length, 'tjeneste', 'tjenester') : antall(g.medlemmer.length, 'drengr', 'drengir')}>
-                <ul class="bv-liste">
-                  {#each g.medlemmer as m (m)}<li><code>{m}</code></li>{/each}
-                </ul>
-              </Gruppe>
-            {:else}
-              <p>Ingen hemmeligheter ennå.</p>
-            {/each}
-          {:else if full && oversikt}
+          {#if oversikt}
             {#if fane === 'navn'}
               {#key utfylt.nøkkel}
                 <Skjema
@@ -226,6 +253,7 @@
                   par={utfylt.par}
                   lesbar={utfylt.lesbar}
                   tjenester={tjenester.map(([t]) => t)}
+                  laast={!full}
                   onlagret={last}
                 />
               {/key}
@@ -243,6 +271,7 @@
                 <Gruppe
                   tittel={navn}
                   antall={`${liste.length} par`}
+                  laast={!full}
                   onny={() => (fane === 'drengir' ? åpne(navn, '') : åpne('', navn))}
                 >
                   <table class="bv-tabell">
@@ -257,7 +286,7 @@
                     </thead>
                     <tbody>
                       {#each liste as p (`${p.consumer}/${p.service}/${p.lesbar_type}`)}
-                        <ParRad par={p} {vis} onny={nyFraRad} onendret={last} />
+                        <ParRad par={p} {vis} laast={!full} onny={nyFraRad} onendret={last} />
                       {/each}
                     </tbody>
                   </table>

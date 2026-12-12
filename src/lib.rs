@@ -1,8 +1,8 @@
 //! Bitvordr: veien en hemmelighet går fra tjenesten den kommer fra, til
 //! drengen som bruker den. Bitvordr viser aldri en verdi.
 //!
-//! To lyttere med hver sin ruter: `les` (port 8000) gir bare strukturen og
-//! kan aldri skrive, `full` (port 8001) gir oversikten og skjemaet. Hvilken
+//! To lyttere med hver sin ruter: `les` (port 8000) gir den samme oversikten
+//! og kan aldri skrive, `full` (port 8001) kan også lagre og levere. Hvilken
 //! lytter et kall kommer inn på, avgjør hva det får lov til, ikke en header.
 
 pub mod api;
@@ -96,12 +96,12 @@ pub fn app(tilstand: Tilstand, modus: Modus) -> Router {
     }
     let mut r = Router::new()
         .route("/healthz", get(api::healthz))
-        .route("/api/struktur", get(api::struktur));
+        .route("/api/struktur", get(api::struktur))
+        .route("/api/oversikt", get(api::oversikt));
     r = match modus {
         Modus::Les => r.route("/api/modus", get(api::modus_les)),
         Modus::Full => r
             .route("/api/modus", get(api::modus_full))
-            .route("/api/oversikt", get(api::oversikt))
             .route("/api/lagre", post(api::lagre))
             .route("/api/lever", post(api::lever)),
         Modus::Leverer => unreachable!(),

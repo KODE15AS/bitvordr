@@ -8,6 +8,8 @@ services:
     # Ingen env_file: tokenet skal ikke bli miljøvariabel i containeren.
     environment:
       BWS_PROSJEKT: Prosjekt Bitvordr
+      # Lesemodus lenker hit når nettleseren når Tailscale.
+      BITVORDR_FULL_URL: https://cadify104raven.tail14de1b.ts.net:8447/
     secrets:
       - bws_token
     # Samme bruker som leveringsskriptet på verten, så begge når socketen

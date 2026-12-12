@@ -9,7 +9,46 @@
   padding: 20px 20px 60px;
 }
 
-.bv-status { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 18px 0 20px; }
+.bv-status { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; margin: 18px 0 20px; }
+.k15-btn.bv-liten { padding: 4px 14px; font-size: 11px; }
+
+/* Låst handling på åpent web: knappen er grå, og hover viser hvorfor. */
+.bv-laast { position: relative; display: inline-block; cursor: not-allowed; }
+.bv-laast > * { pointer-events: none; }
+.bv-laast::after {
+  content: attr(data-tips);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--k15-skifer);
+  color: var(--k15-hvit);
+  font-family: var(--k15-font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s;
+  z-index: 10;
+}
+.bv-laast-hoyre::after { right: 0; }
+.bv-laast-venstre::after { left: 0; }
+/* I tabellen kan området rulle sidelengs og klipper alt over raden. */
+.bv-laast-foran::after { bottom: auto; top: 50%; right: calc(100% + 10px); transform: translateY(-50%); }
+.bv-laast:hover::after { opacity: 1; visibility: visible; }
+.bv-laast-linje {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--k15-flate);
+  border-left: 3px solid var(--k15-blaagraa-mork);
+  font-size: 14px;
+}
 .bv-lesemodus { text-align: center; color: var(--k15-noytralgraa); margin: -10px 0 20px; }
 
 /* Toppdelen: tekst over, bildet i midten, forklaringen under. */
@@ -209,6 +248,8 @@ code { font-size: 13px; color: var(--k15-tekst); }
 .bv-felter { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .bv-skjema label { display: grid; gap: 4px; font-size: 13px; }
 .bv-skjema label > span { color: var(--k15-blaagraa-mork); font-family: var(--k15-font-heading); }
+.bv-skjema-felt { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.bv-skjema-felt:disabled { opacity: 0.6; }
 .bv-felt { display: grid; gap: 6px; align-content: start; }
 .bv-skjema input:not([type='checkbox']),
 .bv-skjema select,
@@ -246,6 +287,7 @@ code { font-size: 13px; color: var(--k15-tekst); }
   color: var(--k15-tekst);
   font-size: 14px;
 }
+.bv-skjema .bv-typeinfo, .bv-skjema .bv-laast-linje { margin: 0; }
 .bv-handling { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 @media (max-width: 600px) {

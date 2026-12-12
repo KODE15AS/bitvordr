@@ -3,6 +3,7 @@
   import { api, ApiFeil } from '../lib/api'
   import { EKSEMPEL, erLedd, forhandsvis, makker, PAR, TYPEINFO } from '../lib/navn'
   import type { Lagret } from '../lib/typer'
+  import Laast, { KUN_TAILSCALE } from './Laast.svelte'
 
   type Props = {
     consumer?: string
@@ -10,9 +11,10 @@
     par?: string
     lesbar?: string
     tjenester: string[]
+    laast: boolean
     onlagret: () => void
   }
-  let { consumer = '', service = '', par = 'USER', lesbar: lesbarFra = '', tjenester, onlagret }: Props = $props()
+  let { consumer = '', service = '', par = 'USER', lesbar: lesbarFra = '', tjenester, laast, onlagret }: Props = $props()
 
   const NY = '__ny'
 
@@ -43,7 +45,7 @@
 
   async function lagre(e: SubmitEvent) {
     e.preventDefault()
-    if (!gyldig || sender) return
+    if (laast || !gyldig || sender) return
     sender = true
     melding = null
     try {
@@ -72,6 +74,9 @@
 
 <form class="bv-skjema k15-card" onsubmit={lagre} autocomplete="off">
   <h3>Ny hemmelighet</h3>
+  {#if laast}<p class="bv-laast-linje">{KUN_TAILSCALE} Her ser du skjemaet, men kan ikke fylle det ut.</p>{/if}
+
+  <fieldset class="bv-skjema-felt" disabled={laast}>
 
   <div class="bv-felter">
     <label>
@@ -172,8 +177,12 @@
     {/each}
   </div>
 
+  </fieldset>
+
   <div class="bv-handling">
-    <button type="submit" class="k15-btn k15-btn-primary" disabled={!gyldig || sender}>Lagre</button>
+    <Laast {laast} side="venstre">
+      <button type="submit" class="k15-btn k15-btn-primary" disabled={laast || !gyldig || sender}>Lagre</button>
+    </Laast>
     {#if melding}
       <span class={melding.feil ? 'bv-merke bv-gul' : 'bv-merke bv-gronn'} role="status">{melding.tekst}</span>
     {/if}

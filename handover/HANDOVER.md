@@ -136,11 +136,14 @@ eller slette.
 ## Tilgang
 
 - **Nå:** lesemodus på web i `web-gateway` (bare GET/HEAD, headeren
-  `X-K15-Modus: les` skjuler knappene). Offentlig visning viser
-  struktur (drengr og tjeneste) og alle navn (besluttet av Jørn
-  12.12.2026, Kerckhoffs: navnene er låsen, verdiene er nøkkelen). Lesbare
-  verdier vises ikke offentlig. Helse og datoer krever innlogging, og
-  vises til da bare over Tailscale. All skriving over Tailscale.
+  `X-K15-Modus: les` skjuler knappene). Offentlig visning er identisk
+  med visningen over Tailscale: navn, lesbare verdier, datoer, reserver
+  og leveringsstatus (besluttet av Jørn 12.12.2026, Kerckhoffs: alt
+  rundt låsen er åpent, bare verdiene er nøkkelen). Handlingene er grået
+  ut med forklaringen «Handlinger i Bitvordr er bare tilgjengelige over
+  Tailscale.» «Åpne full modus» blir aktiv når nettleseren når
+  `BITVORDR_FULL_URL`, altså når den er på tailnettet. All skriving og
+  levering over Tailscale; den lesende lytteren har ikke rutene.
 - **Senere:** felles innlogging gjennom `nokkel`, rollen «super admin» fra
   `kontakter`. Da gjelder:
   - Skriving fra offentlig URL krever registrert enhet og kode, ikke bare

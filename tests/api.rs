@@ -35,14 +35,22 @@ async fn kall(t: &Tilstand, modus: Modus, metode: &str, sti: &str, kropp: Option
 const HEMMELIG: &str = "s3cr3t-verdi-som-aldri-skal-vises";
 
 #[tokio::test]
-async fn lesende_lytter_kan_ikke_skrive_eller_se_oversikten() {
+async fn lesende_lytter_viser_oversikten_men_kan_ikke_skrive_eller_levere() {
     let t = ny();
     let kropp = json!({"consumer":"kontakter","service":"gatewayapi","par":"TOKEN-NAME","lesbar":"sms","verdi":HEMMELIG});
-    let (s, _) = kall(&t, Modus::Les, "POST", "/api/lagre", Some(kropp)).await;
+    let (s, _) = kall(&t, Modus::Les, "POST", "/api/lagre", Some(kropp.clone())).await;
     assert!(s == StatusCode::METHOD_NOT_ALLOWED || s == StatusCode::NOT_FOUND, "{s}");
     assert_eq!(minne(&t, |m| m.antall()).await, 0);
-    let (s, _) = kall(&t, Modus::Les, "GET", "/api/oversikt", None).await;
-    assert_ne!(s, StatusCode::OK);
+
+    assert_eq!(kall(&t, Modus::Full, "POST", "/api/lagre", Some(kropp)).await.0, StatusCode::OK);
+    let lever = json!({"consumer":"kontakter","service":"gatewayapi","par":"TOKEN-NAME"});
+    let (s, _) = kall(&t, Modus::Les, "POST", "/api/lever", Some(lever)).await;
+    assert!(s == StatusCode::METHOD_NOT_ALLOWED || s == StatusCode::NOT_FOUND, "{s}");
+    assert!(t.levering().data().ordrer.is_empty());
+
+    let (s, ov) = kall(&t, Modus::Les, "GET", "/api/oversikt", None).await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(ov.contains("\"sms\"") && !ov.contains(HEMMELIG));
     let (_, m) = kall(&t, Modus::Les, "GET", "/api/modus", None).await;
     assert!(m.contains("\"les\""));
 }

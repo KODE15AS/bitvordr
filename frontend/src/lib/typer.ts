@@ -1,4 +1,4 @@
-export type Modus = { modus: 'les' | 'full'; lager: string; koblet: boolean }
+export type Modus = { modus: 'les' | 'full'; lager: string; koblet: boolean; full_url: string | null }
 
 export type Side = { verdi?: string; opprettet: string; versjoner: number }
 

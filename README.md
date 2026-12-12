@@ -29,8 +29,8 @@ det får gjøre:
 
 | Port i containeren | Modus | Hva |
 |---|---|---|
-| 8000 | les | Strukturen: hvilke drenger og tjenester som har hemmeligheter, og navnene etter standarden. Ingen lesbare verdier, ingen datoer, ingen skriving |
-| 8001 | full | Oversikten over parene og skjemaet for nye hemmeligheter og rotasjon |
+| 8000 | les | Den samme oversikten som 8001, med lesbare verdier, datoer og leveringsstatus. Ingen skriving og ingen levering: knappene er grået ut |
+| 8001 | full | Oversikten, og i tillegg lagring og levering |
 
 8001 publiseres bare på `127.0.0.1:8502` og nås over Tailscale (8447):
 der er skrivemodus. 8000 publiseres på servernettet (`10.5.0.22:8505`), der
@@ -105,9 +105,9 @@ Alle svar er JSON. Feil er `{"feil": "…"}`.
 
 | Kall | Lytter | Svar |
 |---|---|---|
-| `GET api/modus` | begge | `{"modus": "les" \| "full", "lager", "koblet"}` |
+| `GET api/modus` | begge | `{"modus": "les" \| "full", "lager", "koblet", "full_url"}`. `full_url` kommer fra `BITVORDR_FULL_URL` |
 | `GET api/struktur` | begge | `{"drengir": [{"navn", "medlemmer"}], "tjenester": […], "navn": [navn, …]}` |
-| `GET api/oversikt` | full | `{"par": [par, …], "utenfor_standard"}` |
+| `GET api/oversikt` | begge | `{"par": [par, …], "utenfor_standard"}` |
 | `POST api/lagre` | full | `{"lagret": [navn, …], "generert"}` |
 | `POST api/lever` | full | `{"ordre", "til"}`. Tar `{"consumer", "service", "par", "til"?}` |
 | `GET lever/ordrer?vent=` | socket | ordrene med verdiene, bare for leveringsskriptet |

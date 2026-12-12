@@ -8,6 +8,7 @@ services:
     init: true
     environment:
       LAGER: minne
+      BITVORDR_FULL_URL: http://127.0.0.1:8503/
     ports:
       - "127.0.0.1:8503:8001"
       - "127.0.0.1:8504:8000"

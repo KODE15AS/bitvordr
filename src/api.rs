@@ -38,7 +38,8 @@ async fn modus(t: &Tilstand, modus: &str) -> Response {
         Ok(l) => (l.beskrivelse(), true),
         Err(_) => ("Bitwarden Secrets Manager", false),
     };
-    Json(json!({ "modus": modus, "lager": lager, "koblet": koblet })).into_response()
+    let full_url = std::env::var("BITVORDR_FULL_URL").ok().filter(|v| !v.is_empty());
+    Json(json!({ "modus": modus, "lager": lager, "koblet": koblet, "full_url": full_url })).into_response()
 }
 
 pub async fn modus_les(State(t): State<Tilstand>) -> Response {
