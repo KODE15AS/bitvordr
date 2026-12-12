@@ -128,6 +128,8 @@ Om verdiene faktisk er like, sjekkes par for par.
 - [ ] Mariadb: databasen og brukeren `studio15` ligger fortsatt i instansen etter pensjoneringen
 - [x] Tailscale: byttet til OAuth-klientene `fortigate/tailscale-les` og `fortigate/tailscale-acl`
       (12.12.2026, fortigate `19c41ae`, `ebfbb6f`), som ikke utløper. Prøvd: statusfanen og `/acl/validate`.
-- [ ] Trekk tilbake den gamle API-nøkkelen `kEK3iQhY8a11CNTRL` i Tailscale (Settings → Keys) og slett
-      `fortigate/tailscale` i Bitwarden; da slettes også `fortigate/secrets/tailscale/`
-- [ ] Lag `fortigate/tailscale-acl` på nytt uten `devices:posture_attributes` (skriving, trengs ikke)
+- [x] Den gamle API-nøkkelen `kEK3iQhY8a11CNTRL` er trukket tilbake (Jørn 12.12.2026, svarer 401).
+      `fortigate/secrets/tailscale/` og reserveveien i koden er fjernet (fortigate `5f3a9e7`).
+- [ ] Slett `fortigate/tailscale` (TOKEN-NAME/TOKEN-VALUE) i Bitwarden; Bitvordr kan ikke slette
+- [x] `fortigate/tailscale-acl` beholdes med `devices:posture_attributes`: Policy File: Write kan
+      uansett fjerne posture-kravene (Jørn 12.12.2026). `tailscale-les` beholdes med full lesing.
