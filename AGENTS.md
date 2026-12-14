@@ -1,7 +1,14 @@
 # AGENTS.md — bitvordr
 
-Fasit for hvordan vi jobber er RAVEN-normene i `KODE15AS/raven-platform`
-(README «RAVEN-normer»). Følg dem; ikke gjenta dem her.
+## Slik jobber vi på RAVEN
+
+Fasit er **RAVEN-normene** i `/home/cadify/dev/raven-platform/README.md`,
+seksjonen `## RAVEN-normer`. Les dem i kilden ved chat-start og før
+beslutninger de berører, så det alltid er siste versjon som gjelder.
+
+Normene skal **aldri kopieres inn her**, heller ikke som sammendrag. Denne
+fila inneholder bare det som er spesifikt for bitvordr, og peker til
+normene ved navn (for eksempel norm «kontoer»).
 
 ## Denne tjenesten
 
@@ -17,8 +24,9 @@ handoveren i `handover/` (tilstanden).
 - Skriv aldri ut tokenet eller en verdi: ikke `cat .env`, ikke
   `docker exec … cat /run/secrets/…`, ikke i logger, prøver eller
   commit-meldinger. Bare navn, lengder og svarkoder.
-- Tokenet kommer bare inn med `hent.py` (norm «kontoer»), aldri limt inn i
-  chatten.
+- Bitvordrs eget token (Bitwarden → maskinkonto Raven API) kan ikke
+  leveres av Bitvordr selv. Det kommer bare inn med
+  `raven-platform/ops/hemmelighet-inn/hent.py`, aldri limt inn i chatten.
 - Lageret skal bare kunne liste og lage. Legg ikke inn kall som overskriver
   eller sletter (`sjekk.sh` stopper det).
 - Rør ikke den gamle drengen `bitwarden` før etappe 4.
