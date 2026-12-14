@@ -19,6 +19,15 @@ handoveren i `handover/` (tilstanden).
 - **Sjekk:** `bash sjekk.sh`. Den skal være grønn før noe committes.
 - **Prøveutgave:** `compose.prove.yaml` (prøvelager i minnet, port 8503 og 8504).
 
+## Hva som hører hjemme i Bitvordr
+
+Bare hemmeligheter som krysser grensen ut av plattformen: eksterne
+tjenester, webhooks inn utenfra, innlogging på utstyr og nett som mennesker
+bruker, og databasepassord så lenge `postgres` og `mariadb` er felles
+drenger. Ikke tokens mellom drenger (Øst-Vest), signeringsnøkler eller
+hemmeligheter mellom containerne i én drengr. Legg ikke inn nye slike;
+de som finnes, fases ut etter norm «kontoer».
+
 ## Hemmeligheter
 
 - Skriv aldri ut tokenet eller en verdi: ikke `cat .env`, ikke

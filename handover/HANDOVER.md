@@ -47,6 +47,12 @@ serveren det skal gjenreise.
 10. **Felles innlogging for alle drenger** er besluttet som retning, og blir
     en egen plattformnorm (peker til `raven-platform` og `nokkel`
     11.12.2026). Bitvordr venter ikke på den.
+11. **Bare hemmeligheter som krysser grensen ut** (Jørn 14.12.2026):
+    eksterne tjenester, webhooks inn utenfra, innlogging på utstyr og nett
+    som mennesker bruker, og databasepassord så lenge `postgres` og
+    `mariadb` er felles drenger. Tokens mellom drenger, signeringsnøkler og
+    hemmeligheter inne i én drengr fases ut. Fasit og utfasingsliste: norm
+    «kontoer» i `raven-platform`.
 
 ## Navnestandard
 

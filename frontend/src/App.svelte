@@ -90,7 +90,7 @@
       punkter: [
         [
           'Sentralisert hemmelighetshåndtering med Bitvordr',
-          'Vi samler alle hemmeligheter i ett knutepunkt, med faste navn og én fast vei ut til drengene. Det gir ett oversiktlig kontrollpunkt: en ny nøkkel lagres ett sted og installeres på Raven med ett trykk.',
+          'Vi samler alle hemmeligheter som krysser grensen ut av plattformen i ett knutepunkt, med faste navn og én fast vei ut til drengene. Det gir ett oversiktlig kontrollpunkt: en ny nøkkel lagres ett sted og installeres på Raven med ett trykk.',
         ],
         [
           'Ingen hemmeligheter i kode eller .env',
@@ -104,7 +104,7 @@
       videre: {
         tittel: 'Fremtidens nøkler blir en strømmetjeneste for serienøkler',
         avsnitt: [
-          'Bitvordr med låste filer er første steg. Kortlivede tokens er andre. Målet er at hemmelighetene mellom våre egne drenger ikke skal ligge stille i det hele tatt, men strømme. Slik ser vi for oss neste trinn:',
+          'Bitvordr med låste filer er første steg. Kortlivede tokens er andre. Målet er at nøklene ikke skal ligge stille hos drengene i det hele tatt, men strømme fra Bitvordr rett inn i minnet. Slik ser vi for oss neste trinn:',
         ],
         punkter: [
           [
@@ -206,8 +206,9 @@
           {#each valgtKort.videre.punkter as [t, tekst] (t)}<li><strong>{t}:</strong> {tekst}</li>{/each}
         </ul>
         <p class="bv-dialog-merknad">
-          Dette gjelder mellom våre egne drenger. Eksterne tjenester som Fiken og Tailscale bestemmer selv hvordan nøklene
-          deres ser ut; der bruker vi kortlivede tokens så langt tjenesten tillater det.
+          Strømmen og skrallen gjelder veien fra Bitvordr inn til drengene. Eksterne tjenester som Fiken og Tailscale
+          bestemmer selv hvordan nøklene deres ser ut; der bruker vi kortlivede tokens så langt tjenesten tillater det.
+          Mellom drengene skal det ikke trenges hemmeligheter i det hele tatt: der er det rutr som vet hvem som kaller.
         </p>
       {/if}
       {#if valgtKort.nr === '01'}
