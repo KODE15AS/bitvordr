@@ -1,6 +1,6 @@
 {
   "formal": "Gir full tilgang til den felles PostgreSQL-databasen og brukes bare direkte på raven, aldri over nettet.",
-  "kilde": "Vi lager passordet selv. Det gjelder superbrukeren postgres i drengen postgres.",
+  "kilde": "Vi lager passordet selv. Det gjelder superbrukeren postgres i drengen postgres. Fila brukes bare første gang databasen startes uten data. Et nytt passord må derfor også settes i selve databasen. Helsesjekken prøver ikke passordet og blir grønn uansett.",
   "generer": true,
   "av": "rutr-gateway-agenten",
   "dato": "2026-12-15"
