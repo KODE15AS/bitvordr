@@ -160,6 +160,12 @@ eller slette.
     Super admin bestemmer hvilke roller som har den. Rollen «Super
     admin» i Kontakter har faste rettigheter og kan ikke få den, så den
     gir ikke skriving her.
+- **Hvem som skal ha tilgang (Jørn 15.12.2026):** super admin,
+  firma-admin bare i KODE15, og nye adminroller som «kontakt-admin». I
+  dag har bare rollen «Jørn impersonated» rettigheten. Kontakter kan ikke
+  gi den til de faste rollene og skiller ikke rettigheter på firma, så
+  det venter på svar fra Kontakter
+  (`kontakter/handover/2026-12-15-peker-fra-rutr-gateway-admin-roller-og-bitvordr.md`).
 - **Avvik fra 11.12.2026, til vurdering:** da var planen at levering til
   en drengr skulle gå som bestilling (norm «bestilling») eller holdes
   over Tailscale. Nå følger «Installer på Raven» lagringen ut på åpent
