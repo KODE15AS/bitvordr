@@ -53,7 +53,7 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
       `litellm`, `intern`, `mariadb`, `anthropic`, `llm-db`; kontrollert ved levering og sammenligning),
       containerne er tatt ned, og `.env`-filene og `~/.config/studio15/` er slettet. Peker til web-gateway
       (`99c6cb5`): wildcard-blokken for `*.studio15.cloud` og `on_demand_tls`-ask kan fjernes.
-- [x] **studio15-light**: avviklet 07.11.2026. `.env` slettet 11.12.2026 uten arkiv (Jørns valg).
+- [x] **studio15-light** (Slettet 15 des 2026 v Jørn): avviklet 07.11.2026. `.env` slettet 11.12.2026 uten arkiv (Jørns valg).
 - [x] **ravnkodr**: github-app (`GITHUB_APP_ID`), opper (`secrets/opper_api_key`).
       Flyttet 11.12.2026 (ravnkodr `5f69eae`): `shared/opper` (samme nøkkel som `LLM_API_KEY` i cadifai)
       og `shared/github-kode15-raven-git` (KEY-NAME = App ID, KEY-FILE = nøkkelen; samme app som
@@ -64,7 +64,7 @@ til `secrets/`, drengen leser dem derfra, og linjene er fjernet fra `.env`.
 Ferdig 11.–12.12.2026. Alle er prøvd mot tjenesten etter flyttingen, og `.env` eller
 filene under `~/.config/` er slettet eller strippet.
 
-- [x] **raven-project-a, -c, -d**: `shared/zoo` (a `c80e815`, c `360ee91`, d `662b605`).
+- [x] **raven-project-a, -c, -d** (Slettet 15 des 2026 v Jørn): `shared/zoo` (a `c80e815`, c `360ee91`, d `662b605`).
       Masskette eksporterer tokenet fra secret-fila foran `zoo`/`uvicorn`. Zoo `/user` 200.
 - [x] **mariadb**: `mariadb/root` (`2840ab7`). `MARIADB_ROOT_PASSWORD_FILE`; `backup-db.sh`
       bruker `MYSQL_PWD` fra fila. Brukeren `studio15` i `.env` var bare init-verdi (arkivert som
@@ -77,7 +77,7 @@ filene under `~/.config/` er slettet eller strippet.
       `secrets/kontakter.env` slettet (lik `kontakter/postgres`).
 - [x] **deploi-dns**: `deploi-dns/deploi` og `deploi-dns/webhook` (`b31706c`). Sync mot Deploi
       (14 domener) og webhook-signatur prøvd.
-- [x] **mcp-import**: `mcp-import/inwx` (`e90cfe0`). INWX-innlogging 1000.
+- [x] **mcp-import** (Slettet 15 des 2026 v Jørn): `mcp-import/inwx` (`e90cfe0`). INWX-innlogging 1000.
 - [x] **fortigate**: `fortigate/admin`, `terraform`, `ui-les`, `tailscale` (`db13736`). Kjøreskriptet
       lagrer nye API-nøkler rett i Bitvordr (faller tilbake til `.env` hvis Bitvordr ikke svarer).
       Konfig via containeren, terraform-token og Tailscale-status prøvd.
