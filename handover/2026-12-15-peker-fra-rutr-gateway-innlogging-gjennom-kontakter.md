@@ -39,12 +39,13 @@ flaten er fjernet.
 - Leveringsskriptet koblet seg til igjen etter omstarten.
 
 Ikke prøvd: en ekte innlogging med passkey og et lagret par etterpå. Det
-krever Jørn og at rettigheten ligger i en rolle.
+må Jørn gjøre.
 
 ## Står igjen
 
-1. **Rollen.** `bitvordr:skriv` ligger ikke i noen rolle. Til Jørn har
-   bestemt hvilken, kan ingen lagre eller levere.
+1. **Prøve med ekte innlogging.** `bitvordr:skriv` ligger i rollen «Jørn
+   impersonated» (bestemt av Jørn 15.12.2026, lagt inn av agenten i
+   rutr-gateway). Jørn prøver å logge inn med passkey, lagre og installere.
 2. **Sikkerhetssjefen** har fått peker og vurderer flyttingen.
 3. **Levering fra åpent web** avviker fra planen 11.12.2026 (bestilling
    eller Tailscale). Se «Tilgang» i `HANDOVER.md`.

@@ -63,8 +63,9 @@ hemmelighet), etter `kontakter/docs/koble-til-kontakter.md`. Koden står i
   logge inn igjen med passkey for å skrive.
 - **Skrivende kall må komme fra siden selv:** `Origin` skal være
   `https://bitvordr.kode15.app`, og headeren `X-Bitvordr: 1` må være med.
-- **Rettigheten** `bitvordr:skriv` er registrert i Kontakter. Super admin
-  bestemmer hvilken rolle den ligger i. Kontakters egne rettigheter
+- **Rettigheten** `bitvordr:skriv` er registrert i Kontakter og ligger i
+  rollen «Jørn impersonated» (Jørn 15.12.2026). Super admin bestemmer
+  hvilke roller som har den. Kontakters egne rettigheter
   (`kontakter:alt`) gir ikke skriving i Bitvordr.
 - **Loggen** sier hvem som lagret og bestilte levering (person-ID og navn
   fra Kontakter), aldri verdier.

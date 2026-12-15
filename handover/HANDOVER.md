@@ -156,7 +156,8 @@ eller slette.
     spør Kontakter på nytt før hvert skrivende kall.
   - Uten dette er handlingene grået ut, og hover sier hvorfor: ikke
     innlogget, mangler rettigheten, eller logget inn med kode på SMS.
-  - Rettigheten ligger i rollen super admin bestemmer. Rollen «Super
+  - Rettigheten ligger i rollen «Jørn impersonated» (Jørn 15.12.2026).
+    Super admin bestemmer hvilke roller som har den. Rollen «Super
     admin» i Kontakter har faste rettigheter og kan ikke få den, så den
     gir ikke skriving her.
 - **Avvik fra 11.12.2026, til vurdering:** da var planen at levering til
@@ -255,8 +256,9 @@ eller slette.
 
 - [x] Koblet på Kontakter 15.12.2026: offentlig OIDC-klient `bitvordr`,
       rettigheten `bitvordr:skriv`, passkey kreves for å skrive
-- [ ] Super admin legger `bitvordr:skriv` i en rolle (Jørn bestemmer
-      hvilken). Til det er gjort, kan ingen lagre eller levere
+- [x] `bitvordr:skriv` lagt i rollen «Jørn impersonated» av agenten i
+      rutr-gateway, bestemt av Jørn 15.12.2026
+- [ ] Jørn prøver: logge inn med passkey, lagre et par og installere det
 - [ ] Sikkerhetssjefen vurderer flyttingen (peker 15.12.2026)
 - [ ] Levering som bestilling (norm «bestilling»), hvis Jørn fortsatt vil
       ha det når skrivingen står bak innlogging
