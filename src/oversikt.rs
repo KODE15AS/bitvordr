@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use crate::lager::Oppforing;
 use crate::navn::{Navn, Type};
+use crate::register::Beskrivelse;
 
 #[derive(Debug, Serialize, PartialEq)]
 pub struct Side {
@@ -31,6 +32,9 @@ pub struct Par {
     pub hemmelig: Option<Side>,
     /// Fylles ut av API-et fra leveringsstatusen.
     pub leveringer: Vec<Leveringsstatus>,
+    /// Fra registeret: hva den brukes til, og hvor verdien kommer fra.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub beskrivelse: Option<Beskrivelse>,
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -43,6 +47,21 @@ pub struct Leveringsstatus {
     pub gjeldende: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub melding: Option<String>,
+    /// Hvordan det gikk sist drengen ble startet på nytt med verdien.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub helse: Option<String>,
+}
+
+/// Et par som venter på et menneske: bestilt i registeret, men uten
+/// verdi i lageret (`ny`), eller bedt byttet (`bytt`).
+#[derive(Debug, Serialize, PartialEq)]
+pub struct Venter {
+    pub consumer: String,
+    pub service: String,
+    pub lesbar_type: &'static str,
+    pub hemmelig_type: &'static str,
+    pub hva: &'static str,
+    pub beskrivelse: Beskrivelse,
 }
 
 impl Par {
@@ -56,6 +75,14 @@ pub struct Oversikt {
     pub par: Vec<Par>,
     /// Navn i prosjektet som ikke følger standarden. Bare antallet vises.
     pub utenfor_standard: usize,
+    /// Fylles ut av API-et fra registeret.
+    pub venter: Vec<Venter>,
+    /// Filer i registeret som ikke kunne leses.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub register_feil: Vec<String>,
+    /// Svaret har alt fra registeret. Uten innsyn mangler kilden, det som
+    /// venter, og hvem som har bedt om bytte og hvorfor.
+    pub innsyn: bool,
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -109,13 +136,58 @@ pub fn lag(oppforinger: &[Oppforing]) -> Oversikt {
                 lesbar: side(&lesbart),
                 hemmelig: side(&hemmelig),
                 leveringer: Vec::new(),
+                beskrivelse: None,
                 consumer,
                 service,
             }
         })
         .collect();
 
-    Oversikt { par, utenfor_standard }
+    Oversikt { par, utenfor_standard, venter: Vec::new(), register_feil: Vec::new(), innsyn: true }
+}
+
+/// Det alle får se på den åpne siden: hva hemmeligheten brukes til, men
+/// ikke hvor verdien kommer fra, hva som er bestilt, eller at en verdi
+/// skal byttes og hvorfor. Det siste sier hvilken hemmelighet som kan være
+/// på avveie, og er bare for dem som kan gjøre noe med det.
+pub fn uten_innsyn(ov: &mut Oversikt) {
+    for b in ov.par.iter_mut().filter_map(|p| p.beskrivelse.as_mut()) {
+        b.kilde.clear();
+        b.av.clear();
+        b.dato = None;
+        b.bytt = None;
+        b.bytt_grunn = None;
+    }
+    ov.venter.clear();
+    ov.register_feil.clear();
+    ov.innsyn = false;
+}
+
+/// Legger beskrivelsene fra registeret på parene, og finner det som venter.
+pub fn med_register(ov: &mut Oversikt, register: &crate::register::Register) {
+    for p in &mut ov.par {
+        p.beskrivelse = register.par.get(&crate::register::nokkel(&p.consumer, &p.service, p.lesbar_type)).cloned();
+    }
+    for (nokkel, b) in &register.par {
+        let Ok(navn) = Navn::tolk(nokkel) else { continue };
+        let par = ov.par.iter().find(|p| p.consumer == navn.consumer && p.service == navn.service && p.lesbar_type == navn.typ.som_str());
+        let hva = match par {
+            Some(Par { lesbar: Some(_), hemmelig: Some(h), .. }) => match b.bytt {
+                Some(bedt) if h.opprettet < bedt => "bytt",
+                _ => continue,
+            },
+            _ => "ny",
+        };
+        ov.venter.push(Venter {
+            consumer: navn.consumer.clone(),
+            service: navn.service.clone(),
+            lesbar_type: navn.typ.som_str(),
+            hemmelig_type: navn.typ.makker().som_str(),
+            hva,
+            beskrivelse: b.clone(),
+        });
+    }
+    ov.register_feil = register.feil.clone();
 }
 
 /// Det offentlige utsnittet: hvilke drengir, tjenester og navn som finnes.

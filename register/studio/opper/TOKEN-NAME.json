@@ -1,0 +1,7 @@
+{
+  "formal": "Gir deltakerskjermene i KODE15.studio tilgang til språkmodellene gjennom Opper.",
+  "kilde": "Opper, prosjektet kode15-studio. Nøkkelen heter felles-chat-1 og ble laget med Management-API-et til Opper, med nøkkelen shared/opper-management.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

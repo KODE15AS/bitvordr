@@ -1,0 +1,7 @@
+{
+  "formal": "Gir full tilgang til den felles MariaDB-databasen, og brukes av sikkerhetskopien hver natt.",
+  "kilde": "Vi lager passordet selv. Fila leses bare første gang databasen startes uten data, og av sikkerhetskopien hver natt. Et nytt passord må derfor også settes i selve databasen.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

@@ -256,6 +256,13 @@
         <span class="bv-merke bv-gronn">Innlogget med passkey</span>
       {/if}
     </p>
+    {#if !prove}
+      <p class="bv-lesemodus">
+        Legg inn eller bytt en hemmelighet med veiviseren i
+        <a href="https://kontakter.kode15.app/#/tilgang/hemmeligheter">Kontakter, under Tilgangsstyring og Hemmeligheter</a>.
+        Den viser hva hemmeligheten brukes til, installerer den og sjekker at drengen er frisk etterpå.
+      </p>
+    {/if}
     {#if !kanSkrive}
       <p class="bv-lesemodus">
         {#if !meg.innlogget}

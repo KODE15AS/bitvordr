@@ -1,0 +1,7 @@
+{
+  "formal": "Logger inn hos Deploi for å lese og endre DNS-postene til domenene våre.",
+  "kilde": "Brukernavn og passord til kontoen vår hos Deploi (deploi.no).",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

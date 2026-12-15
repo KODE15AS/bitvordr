@@ -14,14 +14,20 @@ services:
       OIDC_KLIENT: bitvordr
       OIDC_TILBAKE: https://bitvordr.kode15.app/oidc/tilbake
       OIDC_RETTIGHET: "bitvordr:skriv"
+      # Veiviseren ligger i Kontakter (Tilgangsstyring, Hemmeligheter) og
+      # kaller API-et herfra med den innloggedes økt. Bare opphav i denne
+      # listen får det.
+      FLATER: https://kontakter.kode15.app
     secrets:
       - bws_token
     # Samme bruker som leveringsskriptet på verten, så begge når socketen
     # i run/ (700). data/ har kø og leveringsstatus, aldri verdier.
     user: "1000:1000"
+    # register/ er beskrivelsene og bestillingene (i Git, aldri verdier).
     volumes:
       - ./data:/data
       - ./run:/run/bitvordr
+      - ./register:/register:ro
     # 8000 er den åpne siden: alle kan lese, og skriving krever innlogging
     # gjennom Kontakter. Den publiseres på servernettet, der rutr-gateway
     # når den for bitvordr.kode15.app. Containeren står ikke på

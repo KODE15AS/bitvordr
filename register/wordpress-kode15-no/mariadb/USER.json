@@ -1,0 +1,7 @@
+{
+  "formal": "Logger inn i databasen til nettsiden kode15.no.",
+  "kilde": "Vi lager passordet selv. Det må også settes på brukeren wordpress_kode15 i drengen mariadb.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

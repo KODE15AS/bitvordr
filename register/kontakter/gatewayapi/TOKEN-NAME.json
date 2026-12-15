@@ -1,0 +1,7 @@
+{
+  "formal": "Sender engangskoder på SMS til den som logger inn i Kontakter.",
+  "kilde": "GatewayAPI (gatewayapi.com), kontoen til Kode15 AS. Lag et nytt token i dashbordet. Kontakter har sitt eget token. Tokener fra gatewayapi.eu virker ikke.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

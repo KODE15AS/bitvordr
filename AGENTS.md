@@ -28,6 +28,18 @@ drenger. Ikke tokens mellom drenger (Øst-Vest), signeringsnøkler eller
 hemmeligheter mellom containerne i én drengr. Legg ikke inn nye slike;
 de som finnes, fases ut etter norm «kontoer».
 
+## Registeret og bestillinger
+
+- Hvert par har en beskrivelse i `register/<consumer>/<service>/<PAR>.json`:
+  hva det brukes til, og hvor verdien kommer fra. Aldri verdier.
+- Trenger en drengr en ny hemmelighet, eller må en byttes, bestiller
+  agenten den med `scripts/bestill.py` (se README) og committer fila. Da
+  står den under «Venter på deg» i veiviseren
+  (https://kontakter.kode15.app/#/tilgang/hemmeligheter), og et menneske
+  legger inn verdien. Agenten ser eller håndterer aldri verdien.
+- Veiviseren ligger i `kontakter` og kaller API-et her fra nettleseren.
+  Endres API-et, endres `kontakter/frontend/src/lib/bitvordr.ts` samtidig.
+
 ## Hemmeligheter
 
 - Skriv aldri ut tokenet eller en verdi: ikke `cat .env`, ikke

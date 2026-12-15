@@ -1,0 +1,7 @@
+{
+  "formal": "Lar andre tjenester på raven lese personer, roller og rettigheter fra Kontakter.",
+  "kilde": "Vi lager tokenet selv. Tjenestene som skal lese registeret, må få samme verdi.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

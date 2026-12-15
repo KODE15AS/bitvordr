@@ -1,0 +1,7 @@
+{
+  "formal": "Logger inn i databasen der Elduro lagrer arkivet med målinger.",
+  "kilde": "Vi lager passordet selv. Det må også settes på Elduros bruker i drengen mariadb.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

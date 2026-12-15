@@ -1,0 +1,7 @@
+{
+  "formal": "Gir agentene på raven, Ravnkodr og regnskapssjefen kortvarig tilgang til repoene våre på GitHub.",
+  "kilde": "GitHub-appen kode15-raven-git (github.com/apps/kode15-raven-git), som eies av kontoen KODE15AS. KEY-NAME er App ID, og KEY-FILE er nøkkelfila. En ny nøkkel lages i appen på GitHub.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

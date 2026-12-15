@@ -350,3 +350,122 @@ async fn logg_ut_avslutter_okten_og_gar_via_kontakter() {
     let (s, hoder, _) = hent(&t, "/oidc/tilbake", None).await;
     assert_eq!((s, hoder[header::LOCATION].to_str().unwrap()), (StatusCode::SEE_OTHER, "/"));
 }
+
+/// Veiviseren i Kontakter kaller API-et fra sitt eget opphav.
+#[tokio::test]
+async fn flaten_i_kontakter_far_bruke_okten_fra_sitt_opphav_og_ingen_andre() {
+    const FLATE: &str = "https://kontakter.test";
+    let (_, f) = passkey_med_rettighet().await;
+    let inn = Innlogging::med_flater(&f.adresse, "bitvordr", TILBAKE, RETTIGHET, &[FLATE]).unwrap();
+    let t = Tilstand::bygg(Ok(Lager::Minne(Minne::default())), Levering::i_minnet(), inn);
+    let kake = innlogget(&t, &f).await;
+
+    // Forhåndsspørsmålet fra nettleseren.
+    let forhaand = |opphav: &'static str| {
+        let t = t.clone();
+        async move {
+            let req = Request::builder()
+                .method("OPTIONS")
+                .uri("/api/lagre")
+                .header(header::ORIGIN, opphav)
+                .header(header::ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                .header(header::ACCESS_CONTROL_REQUEST_HEADERS, "content-type,x-bitvordr")
+                .body(Body::empty())
+                .unwrap();
+            let svar = app(t, Modus::Web).oneshot(req).await.unwrap();
+            (svar.status(), svar.headers().clone())
+        }
+    };
+    let (s, h) = forhaand(FLATE).await;
+    assert_eq!(s, StatusCode::NO_CONTENT);
+    assert_eq!(h[header::ACCESS_CONTROL_ALLOW_ORIGIN], FLATE);
+    assert_eq!(h[header::ACCESS_CONTROL_ALLOW_CREDENTIALS], "true");
+    assert!(h[header::ACCESS_CONTROL_ALLOW_HEADERS].to_str().unwrap().contains("x-bitvordr"));
+    let (s, h) = forhaand("https://ond.test").await;
+    assert_ne!(s, StatusCode::NO_CONTENT);
+    assert!(!h.contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN));
+
+    // Lesing og skriving fra flaten, med økten.
+    let (s, h, meg) = send(&t, Kall { metode: "GET", sti: "/api/meg", kake: Some(&kake), opphav: Some(FLATE), kropp: None }).await;
+    assert_eq!((s, meg["kan_skrive"].as_bool()), (StatusCode::OK, Some(true)));
+    assert_eq!(h[header::ACCESS_CONTROL_ALLOW_ORIGIN], FLATE);
+    assert_eq!(h[header::VARY], "Origin");
+    assert_eq!(lagre(&t, Some(&kake), Some(FLATE)).await.0, StatusCode::OK);
+    assert_eq!(antall(&t).await, 2);
+    // Et annet opphav får verken skrive eller CORS-hoder, selv med økten.
+    let (s, h, _) = send(&t, Kall { metode: "GET", sti: "/api/meg", kake: Some(&kake), opphav: Some("https://ond.test"), kropp: None }).await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(!h.contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN));
+    assert_eq!(lagre(&t, Some(&kake), Some("https://ond.test")).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(antall(&t).await, 2);
+    // Utenfor api/ gis ingen CORS, heller ikke til flaten.
+    let (_, h, _) = send(&t, Kall { metode: "GET", sti: "/healthz", kake: None, opphav: Some(FLATE), kropp: None }).await;
+    assert!(!h.contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN));
+
+    // Etter innlogging kan nettleseren sendes tilbake til flaten, men ikke til andre.
+    for (til, vent) in [("https://kontakter.test/%23/tilgang/hemmeligheter", "https://kontakter.test/#/tilgang/hemmeligheter"), ("https://ond.test/", "/")] {
+        let (_, hoder, _) = hent(&t, &format!("/oidc/logg-inn?til={til}"), None).await;
+        let url = reqwest::Url::parse(hoder[header::LOCATION].to_str().unwrap()).unwrap();
+        let q: HashMap<String, String> = url.query_pairs().into_owned().collect();
+        f.k.lock().unwrap().koder.insert("K2".into(), (q["code_challenge"].clone(), q["nonce"].clone()));
+        let (s, hoder, _) = hent(&t, &format!("/oidc/tilbake?code=K2&state={}", q["state"]), None).await;
+        assert_eq!(s, StatusCode::SEE_OTHER);
+        assert_eq!(hoder[header::LOCATION], vent);
+    }
+}
+
+/// Den åpne siden sier hva en hemmelighet brukes til. Hvor verdien kommer
+/// fra, hva som er bestilt, og at en verdi skal byttes, ser bare den som
+/// er logget inn og har rettigheten.
+#[tokio::test]
+async fn kilde_bestillinger_og_bytte_vises_bare_med_rettigheten() {
+    let om_en_time = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
+    let mappe = std::env::temp_dir().join(format!("bitvordr-innsyn-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&mappe);
+    for (sti, innhold) in [
+        ("kontakter/gatewayapi/TOKEN-NAME.json", json!({"formal": "Sender kode på SMS.", "kilde": "gatewayapi.com", "av": "agenten", "bytt": om_en_time, "bytt_grunn": "Sto i en logg."})),
+        ("nokkel/fiken/TOKEN-NAME.json", json!({"formal": "Leser kontakter.", "kilde": "fiken.no"})),
+    ] {
+        let fil = mappe.join(sti);
+        std::fs::create_dir_all(fil.parent().unwrap()).unwrap();
+        std::fs::write(fil, innhold.to_string()).unwrap();
+    }
+    let bygg = |f: &Falsk| {
+        let inn = Innlogging::ny(&f.adresse, "bitvordr", TILBAKE, RETTIGHET).unwrap();
+        Tilstand::bygg_med_register(Ok(Lager::Minne(Minne::default())), Levering::i_minnet(), inn, mappe.clone())
+    };
+
+    let (_, f) = passkey_med_rettighet().await;
+    let t = bygg(&f);
+    let kake = innlogget(&t, &f).await;
+    assert_eq!(lagre(&t, Some(&kake), Some(OPPHAV)).await.0, StatusCode::OK);
+
+    // Uten innlogging: formålet, og ikke noe mer fra registeret.
+    let (s, h, ov) = hent(&t, "/api/oversikt", None).await;
+    assert_eq!((s, ov["innsyn"].as_bool()), (StatusCode::OK, Some(false)));
+    assert_eq!(h[header::CACHE_CONTROL], "no-store");
+    assert_eq!(ov["par"][0]["beskrivelse"]["formal"], "Sender kode på SMS.");
+    assert!(ov["venter"].as_array().unwrap().is_empty());
+    let tekst = ov.to_string();
+    for skjult in ["gatewayapi.com", "fiken.no", "Sto i en logg", "bytt_grunn", "agenten"] {
+        assert!(!tekst.contains(skjult), "«{skjult}» vises uten innlogging");
+    }
+
+    // Med rettigheten: alt.
+    let (_, _, ov) = hent(&t, "/api/oversikt", Some(&kake)).await;
+    assert_eq!(ov["innsyn"], true);
+    assert_eq!(ov["par"][0]["beskrivelse"]["kilde"], "gatewayapi.com");
+    let venter = ov["venter"].as_array().unwrap();
+    assert_eq!(venter.len(), 2, "{venter:?}");
+    assert!(venter.iter().any(|v| v["hva"] == "bytt" && v["beskrivelse"]["bytt_grunn"] == "Sto i en logg."));
+    assert!(venter.iter().any(|v| v["hva"] == "ny" && v["consumer"] == "nokkel"));
+
+    // Innlogget uten rettigheten: som alle andre.
+    let (_, f) = oppsett(rett("kontakter:alt", Value::Null), json!(["hwk", "user"])).await;
+    let t = bygg(&f);
+    let kake = innlogget(&t, &f).await;
+    let (_, _, ov) = hent(&t, "/api/oversikt", Some(&kake)).await;
+    assert_eq!(ov["innsyn"], false);
+    assert!(ov["venter"].as_array().unwrap().is_empty());
+    std::fs::remove_dir_all(mappe).unwrap();
+}

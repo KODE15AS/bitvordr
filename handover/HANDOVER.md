@@ -106,9 +106,64 @@ eller slette.
 - Filene ligger i `~/dev/<drengr>/secrets/<service>/<TYPE>`, med
   rettighetene 600, og `secrets/` er utelatt fra Git. Drengen monterer dem
   som Compose-secrets.
-- Drengen tar en ny verdi i bruk først når den startes på nytt. Flaten sier
-  fra om det når leveringen er ferdig. Hemmeligheten prøves ikke mot
-  tjenesten (strøket 12.12.2026, kolonnen «Prøvd» er fjernet).
+- Drengen tar en ny verdi i bruk først når den startes på nytt.
+  Veiviseren gjør det (Jørn 15.12.2026): leveringsskriptet starter
+  containerne som leser filene, venter til de er friske, og setter de
+  forrige filene tilbake hvis de ikke blir det. «Installer på Raven» i
+  oversikten skriver fortsatt bare filene. Hemmeligheten prøves ikke mot
+  tjenesten (strøket 12.12.2026, kolonnen «Prøvd» er fjernet): helsen til
+  drengen er prøven.
+
+## Veiviseren (Jørn 15.12.2026)
+
+Skjemaet under «Navn og ny hemmelighet» krevde at mennesket visste navn,
+type og mottaker. Veiviseren snur det: den som vet, beskriver, og mennesket
+legger bare inn verdien.
+
+- **Hvor:** femte fane under Tilgangsstyring i Kontakter,
+  `https://kontakter.kode15.app/#/tilgang/hemmeligheter`. Oversikten per
+  drengr blir stående her på `bitvordr.kode15.app`, med lenke til
+  veiviseren.
+- **To innganger.** «Venter på deg»: en agent har bestilt en hemmelighet
+  eller bedt om bytte, i registeret. «I bruk»: administratoren velger selv
+  en hemmelighet og bytter den. Det finnes alltid en agent som kjenner
+  drengen, så ingen finner på navn i et skjema.
+- **Tre steg.** 1 Hva og hvorfor (formål, kilde, hvem som bruker den, navn
+  i Bitwarden). 2 Verdien (limes inn, eller lages av Bitvordr når vi eier
+  den selv). 3 Ta i bruk (lagre, skrive filene, starte på nytt, sjekke
+  helsen), med sjekkliste mens det skjer.
+- **Registeret** (`register/`, i Git, aldri verdier) er kilden til steg 1
+  og til bestillingene. `scripts/bestill.py` skriver og sjekker det.
+  Alle 50 parene som fantes 15.12.2026, er beskrevet.
+- **Avgjort av agenten mens Jørn var ute (15.12.2026), til vurdering:**
+  1. *Hva er «frisk»?* Helsesjekken til containeren. Uten helsesjekk: den
+     har gått i ti sekunder uten å starte på nytt, og veiviseren sier at
+     mer kan den ikke se. Svarer ikke helsesjekken innen 150 sekunder, er
+     utfallet «ikke bekreftet», og verdien blir stående.
+  2. *Hva skjer når drengen ikke blir frisk?* De forrige filene skrives
+     tilbake og containerne startes på nytt. I Bitwarden legges den
+     forrige verdien inn som nyeste, så lageret og filene er enige og
+     ingenting slettes. Etter et vellykket bytte kan administratoren
+     angre på samme måte. Første gang en hemmelighet legges inn, finnes
+     det ikke noe å gå tilbake til.
+  3. *Kritiske drengir.* Omstart av `postgres`, `mariadb`, `rutr-gateway`
+     og `kontakter` må bekreftes ved å skrive drengens navn. Bitvordr
+     håndhever det, ikke bare flaten. `bitvordr` startes aldri på nytt av
+     leveringsskriptet.
+- **Hva alle ser:** formålet står på den åpne siden sammen med navnene.
+  Kilden, bestillingene og ønsker om bytte (med grunn) gis bare til den
+  som er logget inn og har `bitvordr:skriv`. Avgjort av agenten
+  15.12.2026: «tokenet sto i en logg» skal ikke stå åpent før det er
+  byttet. Registeret ligger i Git, så repoet må forbli privat, eller
+  grunnen holdes ute av fila.
+- **Delte hemmeligheter** installeres hos én drengr om gangen og stopper
+  ved den første som ikke blir frisk. Den drengen får de forrige filene
+  tilbake, men Bitwarden rulles ikke tilbake: andre drengir kan ha tatt
+  den nye verdien i bruk. Oversikten viser da leveringen som feilet.
+- **Tilgang:** som før. `bitvordr:skriv` og passkey, og Bitvordr spør
+  Kontakter før hvert skrivende kall. Fanen ligger under Tilgangsstyring,
+  som bare super admin ser. Hvem flere som skal inn, følger pekeren om
+  adminroller.
 
 ## Web-UI
 
@@ -248,6 +303,16 @@ eller slette.
 
 ### Etappe 3 — agentveien
 
+- [x] Agenten bestiller, mennesket legger inn: registeret og
+      `scripts/bestill.py` (agenten i rutr-gateway, 15.12.2026)
+- [x] Veiviseren i Kontakter med omstart, helsesjekk, tilbakerulling og
+      angring. Prøvd ende til ende mot prøvelageret med en prøvecontainer:
+      ny, bytte, angring og tilbakerulling (15.12.2026)
+- [ ] Jørn prøver veiviseren mot Bitwarden med prøveparet
+      `bitvordr/prove/SECRET-NAME`
+- [ ] Skjemaet under «Navn og ny hemmelighet» tas bort når veiviseren har
+      vært i bruk en stund (Jørn avgjør)
+- [ ] Bestilling og bytte journalføres (norm «journalføring»)
 - [ ] API eller MCP for agenter: lage, levere, liste navn
 - [ ] Databaseeksempelet med `postgres` gjennomført ende til ende
 

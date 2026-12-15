@@ -1,0 +1,7 @@
+{
+  "formal": "Lar regnskapssjefen hente post fra postboksen regnskap@kode15.no gjennom drengen epost.",
+  "kilde": "Vi lager tokenet selv. Samme verdi må leveres til både epost og regnskapssjef.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

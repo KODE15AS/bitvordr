@@ -1,0 +1,7 @@
+{
+  "formal": "Logget inn i databasen til Studio 15 i den felles MariaDB-en, og er arkivert etter pensjoneringen 11.12.2026.",
+  "kilde": "Vi laget passordet selv. Databasen og brukeren studio15 ligger fortsatt i drengen mariadb.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

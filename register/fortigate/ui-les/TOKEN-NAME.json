@@ -1,0 +1,7 @@
+{
+  "formal": "Lar nettsiden til fortigate lese oppsettet på brannmuren, uten å kunne endre noe.",
+  "kilde": "Brannmuren lager nøkkelen selv for API-brukeren ui-les, som bare kan lese. Det skjer gjennom bestillingen api-les-ui, og kjøreskriptet lagrer nøkkelen rett i Bitvordr.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

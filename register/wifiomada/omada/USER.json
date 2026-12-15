@@ -1,0 +1,7 @@
+{
+  "formal": "Logger inn som administrator i Omada-kontrolleren, og lar målesiden for wifi se hvilket aksesspunkt en enhet bruker.",
+  "kilde": "Administratorkontoen i Omada-kontrolleren på raven, laget i oppsettsveiviseren. Omada krever alle fire tegntyper i passordet.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

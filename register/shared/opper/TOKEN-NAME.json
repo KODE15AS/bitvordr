@@ -1,0 +1,7 @@
+{
+  "formal": "Gir Cadifai og Ravnkodr tilgang til språkmodellene gjennom Opper.",
+  "kilde": "Opper, prosjektet cadifai. Nøkkelen heter felles-chat-1 og ble laget med Management-API-et til Opper, med nøkkelen shared/opper-management.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

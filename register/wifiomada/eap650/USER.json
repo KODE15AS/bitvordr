@@ -1,0 +1,7 @@
+{
+  "formal": "Logger inn på selve aksesspunktet EAP650-Outdoor, og trengs når det skal kobles til Omada-kontrolleren.",
+  "kilde": "Den lokale administratorkontoen på aksesspunktet EAP650-Outdoor.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

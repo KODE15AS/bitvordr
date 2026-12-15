@@ -1,0 +1,7 @@
+{
+  "formal": "Henter status for enheter, ruter og nøkler i Tailscale-nettet til statussiden i fortigate.",
+  "kilde": "Tailscale, under Settings og Trust credentials. Lag en OAuth-klient som bare kan lese. Klienten utløper ikke.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

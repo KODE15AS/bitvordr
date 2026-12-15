@@ -1,0 +1,7 @@
+{
+  "formal": "Lar en godkjent bestilling endre reglene for hvem som når hva i Tailscale-nettet.",
+  "kilde": "Tailscale, under Settings og Trust credentials. Lag en OAuth-klient med rettigheten Policy File: Write. Klienten utløper ikke.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

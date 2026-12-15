@@ -1,0 +1,7 @@
+{
+  "formal": "Lar Nøkkel lese personene i Fiken og bestille endringer gjennom regnskapssjefen.",
+  "kilde": "Vi lager tokenet selv. Samme verdi må leveres til både nokkel og regnskapssjef.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

@@ -1,0 +1,7 @@
+{
+  "formal": "Logger inn som administrator på brannmuren når en godkjent bestilling skal utføres.",
+  "kilde": "Administratorbrukeren på brannmuren (FortiGate 40F). Brukeren ble mottatt fra Borg Commit 11.10.2026.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

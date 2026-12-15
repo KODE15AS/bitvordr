@@ -1,0 +1,7 @@
+{
+  "formal": "Lar verktøyet Terraform vise og utføre endringer i oppsettet på brannmuren.",
+  "kilde": "Brannmuren lager nøkkelen selv for API-brukeren terraform. Det skjer gjennom bestillingen api-admin-terraform, og kjøreskriptet lagrer nøkkelen rett i Bitvordr.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

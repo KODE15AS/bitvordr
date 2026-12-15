@@ -1,0 +1,7 @@
+{
+  "formal": "Lar sikkerhetssjefen hente loggen over hendelser i Nøkkel, som eier adgangen til dører og porter.",
+  "kilde": "Vi lager tokenet selv. Sikkerhetssjefen må ha samme verdi for å hente loggen.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

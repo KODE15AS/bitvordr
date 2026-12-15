@@ -1,0 +1,7 @@
+{
+  "formal": "Lar ladestasjonen ta betalt med kort og Vipps gjennom Nexi Checkout.",
+  "kilde": "Nexi Checkout-portalen (portal.dibspayment.eu), under Company og Integration. API-KEY er Checkout Key, og API-SECRET er Secret Key. Test og drift har hvert sitt sett med nøkler.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

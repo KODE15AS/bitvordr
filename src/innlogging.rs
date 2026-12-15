@@ -16,7 +16,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use axum::Json;
 use axum::extract::{Query, Request, State};
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Redirect, Response};
 use base64::Engine;
@@ -84,6 +84,9 @@ pub struct Innlogging {
     klient: String,
     tilbake: String,
     opphav: String,
+    /// Andre opphav som får kalle API-et med den innloggedes økt: flater
+    /// som bygger på Bitvordr (veiviseren i Kontakter). Settes i `FLATER`.
+    flater: Vec<String>,
     rettighet: String,
     http: reqwest::Client,
     oppsett: RwLock<Option<Oppsett>>,
@@ -141,19 +144,35 @@ fn trygg_sti(til: Option<String>) -> String {
     til.filter(|t| t.starts_with('/') && !t.starts_with("//") && !t.contains('\\')).unwrap_or_else(|| "/".into())
 }
 
+/// Opphavet (`https://vert[:port]`) til en adresse, slik nettleseren skriver det i `Origin`.
+fn opphav_til(adresse: &str) -> Option<String> {
+    let u = reqwest::Url::parse(adresse.trim()).ok()?;
+    matches!(u.scheme(), "https" | "http").then(|| u.origin().ascii_serialization())
+}
+
 impl Innlogging {
     /// `tilbake` er adressen Kontakter sender nettleseren til etter
     /// innlogging. Skrivende kall må komme fra samme opphav.
     pub fn ny(utsteder: &str, klient: &str, tilbake: &str, rettighet: &str) -> Result<Delt, String> {
+        Innlogging::med_flater(utsteder, klient, tilbake, rettighet, &[])
+    }
+
+    /// `flater` er adressene til andre sider som får bruke API-et.
+    pub fn med_flater(utsteder: &str, klient: &str, tilbake: &str, rettighet: &str, flater: &[&str]) -> Result<Delt, String> {
         let opphav = reqwest::Url::parse(tilbake)
             .map(|u| u.origin().ascii_serialization())
             .map_err(|_| format!("«{tilbake}» er ikke en gyldig adresse."))?;
+        let flater = flater
+            .iter()
+            .map(|f| opphav_til(f).ok_or(format!("«{f}» i FLATER er ikke en gyldig adresse.")))
+            .collect::<Result<Vec<_>, _>>()?;
         let http = reqwest::Client::builder().timeout(Duration::from_secs(10)).build().map_err(|e| e.to_string())?;
         Ok(Arc::new(Innlogging {
             utsteder: utsteder.trim_end_matches('/').to_string(),
             klient: klient.into(),
             tilbake: tilbake.into(),
             opphav,
+            flater,
             rettighet: rettighet.into(),
             http,
             oppsett: RwLock::new(None),
@@ -164,12 +183,28 @@ impl Innlogging {
 
     pub fn fra_miljo() -> Result<Delt, String> {
         let les = |navn: &str, standard: &str| env::var(navn).ok().filter(|v| !v.is_empty()).unwrap_or_else(|| standard.into());
-        Innlogging::ny(
+        let flater = les("FLATER", "");
+        let flater: Vec<&str> = flater.split(',').map(str::trim).filter(|f| !f.is_empty()).collect();
+        Innlogging::med_flater(
             &les("OIDC_UTSTEDER", "https://kontakter.kode15.app"),
             &les("OIDC_KLIENT", "bitvordr"),
             &les("OIDC_TILBAKE", "https://bitvordr.kode15.app/oidc/tilbake"),
             &les("OIDC_RETTIGHET", "bitvordr:skriv"),
+            &flater,
         )
+    }
+
+    /// Er dette opphavet til en flate som får bruke API-et?
+    pub fn er_flate(&self, opphav: &str) -> bool {
+        self.flater.iter().any(|f| f == opphav)
+    }
+
+    /// Målet etter innlogging: en sti her, eller en adresse hos en flate i `FLATER`.
+    fn trygt_mal(&self, til: Option<String>) -> String {
+        match til {
+            Some(t) if opphav_til(&t).is_some_and(|o| self.er_flate(&o)) => t,
+            til => trygg_sti(til),
+        }
     }
 
     async fn hent_json(&self, svar: reqwest::Response) -> Result<Value, String> {
@@ -259,10 +294,11 @@ impl Innlogging {
         }
     }
 
-    /// Skrivende kall skal komme fra denne siden (vern mot at en annen
-    /// side sender kallet med den innloggedes økt).
+    /// Skrivende kall skal komme fra denne siden eller en flate i
+    /// `FLATER` (vern mot at en annen side sender kallet med den
+    /// innloggedes økt).
     pub fn riktig_opphav(&self, hoder: &HeaderMap) -> bool {
-        hoder.get(header::ORIGIN).and_then(|v| v.to_str().ok()) == Some(self.opphav.as_str())
+        hoder.get(header::ORIGIN).and_then(|v| v.to_str().ok()).is_some_and(|o| o == self.opphav || self.er_flate(o))
     }
 }
 
@@ -294,7 +330,7 @@ pub async fn logg_inn(State(t): State<Tilstand>, Query(q): Query<LoggInn>) -> Re
             return side(StatusCode::SERVICE_UNAVAILABLE, "Kontakter svarer ikke. Prøv igjen om litt.");
         }
     };
-    let til = trygg_sti(q.til);
+    let til = inn.trygt_mal(q.til);
     let (state, nonce, verifier) = (tilfeldig(), tilfeldig(), tilfeldig());
     let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
     {
@@ -487,7 +523,38 @@ pub async fn krev_skriver(inn: &Innlogging, hoder: &HeaderMap) -> Result<Person,
     }
 }
 
-/// Står foran `api/lagre` og `api/lever` på den åpne lytteren. Personen
+/// CORS for flatene i `FLATER`: de får kalle `api/` fra sitt eget opphav
+/// med den innloggedes økt. Alle andre opphav får svar uten CORS-hoder,
+/// og da slipper ikke nettleseren dem til.
+pub async fn cors(State(t): State<Tilstand>, req: Request, neste: Next) -> Response {
+    let opphav = req
+        .headers()
+        .get(header::ORIGIN)
+        .filter(|_| req.uri().path().starts_with("/api/"))
+        .filter(|v| v.to_str().is_ok_and(|o| t.inn().er_flate(o)))
+        .cloned();
+    let Some(opphav) = opphav else {
+        return neste.run(req).await;
+    };
+    let forhaand = req.method() == Method::OPTIONS && req.headers().contains_key(header::ACCESS_CONTROL_REQUEST_METHOD);
+    let mut svar = if forhaand {
+        let mut s = StatusCode::NO_CONTENT.into_response();
+        let h = s.headers_mut();
+        h.insert(header::ACCESS_CONTROL_ALLOW_METHODS, HeaderValue::from_static("GET, POST"));
+        h.insert(header::ACCESS_CONTROL_ALLOW_HEADERS, HeaderValue::from_static("content-type, x-bitvordr"));
+        h.insert(header::ACCESS_CONTROL_MAX_AGE, HeaderValue::from_static("600"));
+        s
+    } else {
+        neste.run(req).await
+    };
+    let h = svar.headers_mut();
+    h.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, opphav);
+    h.insert(header::ACCESS_CONTROL_ALLOW_CREDENTIALS, HeaderValue::from_static("true"));
+    h.append(header::VARY, HeaderValue::from_static("Origin"));
+    svar
+}
+
+/// Står foran `api/lagre`, `api/lever` og `api/angre` på den åpne lytteren. Personen
 /// følger med videre, så handlingen kan loggføres med hvem som gjorde den.
 pub async fn vakt(State(t): State<Tilstand>, mut req: Request, neste: Next) -> Response {
     match krev_skriver(t.inn(), req.headers()).await {
@@ -549,6 +616,26 @@ mod tests {
         assert!(!er_passkey(&json!({ "amr": ["sms"] })));
         assert!(!er_passkey(&json!({ "amr": "hwk" })));
         assert!(!er_passkey(&json!({})));
+    }
+
+    #[test]
+    fn flater_far_kalle_og_vaere_mal_etter_innlogging() {
+        let inn = Innlogging::med_flater("https://k.test", "bitvordr", "https://b.test/oidc/tilbake", R, &["https://k.test/"]).unwrap();
+        assert!(inn.er_flate("https://k.test") && !inn.er_flate("https://ond.test") && !inn.er_flate("http://k.test"));
+        let mal = |t: &str| inn.trygt_mal(Some(t.into()));
+        assert_eq!(mal("https://k.test/#/tilgang/hemmeligheter"), "https://k.test/#/tilgang/hemmeligheter");
+        assert_eq!(mal("https://k.test.ond.example/"), "/");
+        assert_eq!(mal("https://ond.example/?https://k.test"), "/");
+        assert_eq!(mal("javascript:alert(1)"), "/");
+        assert_eq!(mal("/#navn"), "/#navn");
+        let hode = |o: &str| HeaderMap::from_iter([(header::ORIGIN, HeaderValue::from_str(o).unwrap())]);
+        assert!(inn.riktig_opphav(&hode("https://b.test")) && inn.riktig_opphav(&hode("https://k.test")));
+        assert!(!inn.riktig_opphav(&hode("https://ond.test")) && !inn.riktig_opphav(&HeaderMap::new()));
+        // Uten FLATER slipper bare siden selv til.
+        let alene = Innlogging::ny("https://k.test", "bitvordr", "https://b.test/oidc/tilbake", R).unwrap();
+        assert!(!alene.riktig_opphav(&hode("https://k.test")));
+        assert_eq!(alene.trygt_mal(Some("https://k.test/".into())), "/");
+        assert!(Innlogging::med_flater("https://k.test", "bitvordr", "https://b.test/oidc/tilbake", R, &["ikke en adresse"]).is_err());
     }
 
     #[test]

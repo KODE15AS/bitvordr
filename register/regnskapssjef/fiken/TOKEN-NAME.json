@@ -1,0 +1,7 @@
+{
+  "formal": "Lar regnskapssjefen hente inngående fakturaer fra Fiken og føre dem i regnskapet der.",
+  "kilde": "Fiken (fiken.no). Personlig API-nøkkel på den egne brukeren fiken.api@kode15.no.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

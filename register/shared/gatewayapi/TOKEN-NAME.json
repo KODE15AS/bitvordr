@@ -1,0 +1,7 @@
+{
+  "formal": "Sender SMS fra ladestasjonen om start og slutt på lading, og lenker for registrering og gjester fra Nøkkel.",
+  "kilde": "GatewayAPI (gatewayapi.com), kontoen til Kode15 AS. Lag et nytt token i dashbordet. Samme token leveres til kodelader og nokkel. Tokener fra gatewayapi.eu virker ikke.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

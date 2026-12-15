@@ -1,0 +1,7 @@
+{
+  "formal": "Lar Cadifai opprette, fylle og slette repoene til Prosjektene på GitHub og gi hver skjerm kortvarig adgang til sitt eget repo.",
+  "kilde": "GitHub-appen cadifai-prosjektrepoer (github.com/apps/cadifai-prosjektrepoer), som eies av organisasjonen Cadifai. En ny nøkkel lages i appen på GitHub, og nøkkelfila legges inn i Bitvordr.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

@@ -1,0 +1,7 @@
+{
+  "formal": "Slipper nettleserne inn på reléet som bærer «Del til tavla» i Cadifai.",
+  "kilde": "Vi lager passordet selv. Det brukes bare mellom reléet (coturn) og lobbyen i Cadifai, som leser samme fil. Begge må startes på nytt etter bytte.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

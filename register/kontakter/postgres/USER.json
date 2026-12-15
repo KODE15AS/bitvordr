@@ -1,0 +1,7 @@
+{
+  "formal": "Logger inn i databasen til Kontakter, der registeret over firmaer og personer ligger.",
+  "kilde": "Vi lager passordet selv. Det hører til rollen kontakter i drengen postgres og må også settes der.",
+  "generer": true,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}

@@ -67,6 +67,8 @@ statisk() {
   if grep -nE 'print\(.*verdi' leverer/leverer.py; then
     echo "leverer.py skriver ut en verdi."; feil=1
   fi
+  python3 scripts/bestill.py sjekk || { echo "Registeret har filer som ikke følger formatet (scripts/bestill.py)."; feil=1; }
+  grep -q 'FLATER: https://kontakter.kode15.app$' <<<"$compose" || { echo "compose.yaml: FLATER skal være akkurat https://kontakter.kode15.app."; feil=1; }
   [ "$(grep -m1 '^## ' README.md)" = "## Lenker" ] || { echo "README.md: «## Lenker» må være første ##-overskrift."; feil=1; }
   return $feil
 }

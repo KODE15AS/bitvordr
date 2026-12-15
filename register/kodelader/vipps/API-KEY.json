@@ -1,0 +1,7 @@
+{
+  "formal": "Lar ladestasjonen ta betalt med Vipps.",
+  "kilde": "Vipps MobilePay-portalen (portal.vipps.no), under Utvikler og API-nøkler. API-KEY er client_id, og API-SECRET er client_secret for salgsenheten. Testmiljøet har en egen fane.",
+  "generer": false,
+  "av": "rutr-gateway-agenten",
+  "dato": "2026-12-15"
+}
