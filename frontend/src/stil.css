@@ -9,10 +9,26 @@
   padding: 20px 20px 60px;
 }
 
-.bv-status { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; margin: 18px 0 20px; }
-.k15-btn.bv-liten { padding: 4px 14px; font-size: 11px; }
+/* Innloggingen står til høyre i toppen. */
+.bv-konto { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.bv-konto-navn { color: var(--k15-blaagraa-mork); font-size: 14px; text-decoration: none; }
+.bv-konto-navn:hover { text-decoration: underline; }
+a.k15-btn { text-decoration: none; display: inline-block; }
 
-/* Låst handling på åpent web: knappen er grå, og hover viser hvorfor. */
+/* Gaffelen først i brødsmulene: to veier hit (kode15.no og kode15.app)
+   som løper sammen i ett punkt foran «Bitvordr». Samme løsning som i
+   Kontakter, og skal inn i profilen. */
+.k15-smuler .gaffel { display: inline-flex; flex-direction: column; align-items: flex-end; font-size: 13px; line-height: 18px; }
+.k15-smuler .gaffelstrek { width: 30px; height: 36px; flex: none; margin: 0 -2px; color: var(--k15-noytralgraa); }
+.k15-smuler .gaffelstrek path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: stroke 0.15s; }
+.k15-smuler .gaffelstrek circle { fill: var(--k15-beige); }
+/* Veien pekeren står på, tegnes opp. */
+.k15-smuler:has(.gaffel a:first-child:hover) .gaffelstrek path:nth-of-type(1),
+.k15-smuler:has(.gaffel a:last-child:hover) .gaffelstrek path:nth-of-type(2) { stroke: var(--k15-blaagraa-mork); stroke-width: 2; }
+
+.bv-status { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; margin: 18px 0 20px; }
+
+/* Låst handling uten innlogging: knappen er grå, og hover viser hvorfor. */
 .bv-laast { position: relative; display: inline-block; cursor: not-allowed; }
 .bv-laast > * { pointer-events: none; }
 .bv-laast::after {
@@ -50,6 +66,7 @@
   font-size: 14px;
 }
 .bv-lesemodus { text-align: center; color: var(--k15-noytralgraa); margin: -10px 0 20px; }
+.bv-lesemodus a { color: var(--k15-blaagraa-mork); }
 
 /* Toppdelen: tekst over, bildet i midten, forklaringen under. */
 .bv-helt {
@@ -301,6 +318,7 @@ code { font-size: 13px; color: var(--k15-tekst); }
 
 @media (max-width: 600px) {
   .bv-side { padding: 14px 12px 40px; }
+  .bv-konto-navn { display: none; }
   .bv-helt { padding: 24px 18px 20px; }
   .bv-helt h1 { font-size: 34px; }
   .bv-helt-linje { font-size: 17px; }

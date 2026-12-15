@@ -45,14 +45,20 @@ statisk() {
     echo "compose.yaml gir tokenet som miljøvariabel. Det skal være en secret."; feil=1
   fi
   grep -q 'environment: BWS_ACCESS_TOKEN' <<<"$compose" || { echo "compose.yaml mangler secreten bws_token."; feil=1; }
-  if grep -E ':8001"?\s*$' <<<"$compose" | grep -v '"127.0.0.1:'; then
-    echo "compose.yaml publiserer den skrivende porten 8001 utenfor 127.0.0.1."; feil=1
+  if grep -E ':8001"?\s*$' <<<"$compose"; then
+    echo "compose.yaml publiserer port 8001. Den skriver uten innlogging og finnes bare i prøveutgaven."; feil=1
   fi
   if grep -E ':8000"?\s*$' <<<"$compose" | grep -vE '"(127.0.0.1|10.5.0.22):'; then
-    echo "compose.yaml publiserer den lesende porten 8000 utenfor 127.0.0.1 og servernettet."; feil=1
+    echo "compose.yaml publiserer port 8000 utenfor 127.0.0.1 og servernettet."; feil=1
   fi
   if grep -q 'drengr-nett' <<<"$compose"; then
-    echo "compose.yaml har drengr-nett: der når andre drenger den skrivende lytteren."; feil=1
+    echo "compose.yaml har drengr-nett: der når andre drenger lytteren utenom rutr-gateway."; feil=1
+  fi
+  if grep -qE '^\s*LAGER:' <<<"$compose"; then
+    echo "compose.yaml setter LAGER. Prøvelageret åpner skriving uten innlogging på 8001."; feil=1
+  fi
+  if [ "$(grep -c 'Modus::Full' src/main.rs)" != 1 ] || ! grep -B8 'Modus::Full' src/main.rs | grep -q 'if prove {'; then
+    echo "src/main.rs: lytteren uten innlogging (Modus::Full) skal bare startes med prøvelageret."; feil=1
   fi
   if grep -rnE '\.(update|delete)\(' src; then
     echo "Kode som overskriver eller sletter i lageret."; feil=1

@@ -10,6 +10,8 @@ export class ApiFeil extends Error {
   }
 }
 
+export const UTLOGGET = 'bitvordr:utlogget'
+
 async function kall<T>(metode: 'GET' | 'POST', sti: string, kropp?: unknown): Promise<T> {
   const init: RequestInit = { method: metode, credentials: 'same-origin', cache: 'no-store' }
   if (metode === 'POST') {
@@ -32,6 +34,8 @@ async function kall<T>(metode: 'GET' | 'POST', sti: string, kropp?: unknown): Pr
   }
 
   if (!svar.ok) {
+    // Økten er over (utlogget, sperret eller utløpt). Flaten henter api/meg på nytt.
+    if (svar.status === 401) window.dispatchEvent(new Event(UTLOGGET))
     const feil = (data as { feil?: unknown } | null)?.feil
     throw new ApiFeil(typeof feil === 'string' ? feil : `Noe gikk galt (${svar.status}).`, svar.status)
   }

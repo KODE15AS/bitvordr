@@ -1,4 +1,7 @@
 # Prøveutgaven: prøvelager i minnet, ingen Bitwarden og ingen .env.
+# 8503 skriver uten innlogging (finnes bare med LAGER=minne). 8504 er den
+# åpne siden slik den er i drift; innlogging virker ikke her, for adressen
+# er ikke registrert i Kontakter.
 # docker compose -f compose.prove.yaml -p bitvordr-prove up -d --build
 services:
   bitvordr-prove:
@@ -8,7 +11,6 @@ services:
     init: true
     environment:
       LAGER: minne
-      BITVORDR_FULL_URL: http://127.0.0.1:8503/
     ports:
       - "127.0.0.1:8503:8001"
       - "127.0.0.1:8504:8000"

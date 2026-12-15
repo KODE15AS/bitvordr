@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { api, ApiFeil } from './lib/api'
+  import { onMount, setContext } from 'svelte'
+  import { api, ApiFeil, UTLOGGET } from './lib/api'
   import { alleNavn, antall, grupper } from './lib/navn'
-  import type { Modus, Oversikt, Par } from './lib/typer'
+  import type { Meg, Modus, Oversikt, Par } from './lib/typer'
   import Gruppe from './komponenter/Gruppe.svelte'
-  import Laast, { KUN_TAILSCALE } from './komponenter/Laast.svelte'
+  import { LAAST_GRUNN } from './komponenter/Laast.svelte'
   import ParRad from './komponenter/ParRad.svelte'
   import Skjema from './komponenter/Skjema.svelte'
 
@@ -13,7 +13,8 @@
 
   let modus = $state<Modus | null>(null)
   let oversikt = $state<Oversikt | null>(null)
-  let tailscale = $state<'sjekker' | 'ja' | 'nei'>('sjekker')
+  const UTLOGGET_MEG: Meg = { innlogget: false, navn: '', har_rettighet: false, passkey: false, kan_skrive: false }
+  let meg = $state<Meg>(UTLOGGET_MEG)
   let feil = $state<string | null>(null)
   let fane = $state<Fane>('drengir')
   let teller = 0
@@ -21,7 +22,18 @@
 
   const drengir = $derived(oversikt ? grupper(oversikt.par, 'consumer') : [])
   const tjenester = $derived(oversikt ? grupper(oversikt.par, 'service') : [])
-  const full = $derived(modus?.modus === 'full')
+  // Prøveutgaven ('full') skriver uten innlogging. På den åpne siden avgjør Kontakter.
+  const prove = $derived(modus?.modus === 'full')
+  const kanSkrive = $derived(prove || meg.kan_skrive)
+  // Hvorfor handlingene er låst. Vises på de grå knappene og over skjemaet.
+  const grunn = $derived(
+    !meg.innlogget
+      ? 'Logg inn for å lagre og installere hemmeligheter.'
+      : !meg.har_rettighet
+        ? 'Du har ikke rettigheten til å lagre og installere hemmeligheter.'
+        : 'Du er logget inn med kode på SMS. Logg ut, og logg inn igjen med passkey.',
+  )
+  setContext(LAAST_GRUNN, () => grunn)
   const navneliste = $derived(oversikt ? alleNavn(oversikt.par) : [])
 
   const faner = $derived([
@@ -29,26 +41,6 @@
     { id: 'tjenester' as Fane, tittel: 'Tjenester', sub: antall(tjenester.length, 'tjeneste', 'tjenester') },
     { id: 'navn' as Fane, tittel: 'Navn og ny hemmelighet', sub: antall(navneliste.length, 'navn', 'navn') },
   ])
-
-  // Lesemodus på åpent web: nettleseren når Tailscale-adressen bare når den selv er på tailnettet.
-  function sjekkTailscale() {
-    const url = modus?.full_url
-    if (full || !url || tailscale === 'ja') return
-    const bilde = new Image()
-    const tid = setTimeout(() => {
-      bilde.src = ''
-      tailscale = 'nei'
-    }, 4000)
-    bilde.onload = () => {
-      clearTimeout(tid)
-      tailscale = 'ja'
-    }
-    bilde.onerror = () => {
-      clearTimeout(tid)
-      tailscale = 'nei'
-    }
-    bilde.src = new URL(`kode15-app-logo.png?t=${Date.now()}`, url).href
-  }
 
   function åpne(consumer: string, service: string, par = 'USER', lesbar = '') {
     utfylt = { consumer, service, par, lesbar, nøkkel: ++teller }
@@ -131,10 +123,20 @@
     dialog?.showModal()
   }
 
+  async function hentMeg() {
+    if (prove) return
+    try {
+      meg = await api.hent<Meg>('api/meg')
+    } catch {
+      meg = UTLOGGET_MEG
+    }
+  }
+
   async function last() {
     feil = null
     try {
       modus = await api.hent<Modus>('api/modus')
+      await hentMeg()
       oversikt = await api.hent<Oversikt>('api/oversikt')
     } catch (e) {
       feil = e instanceof ApiFeil ? e.message : 'Noe gikk galt.'
@@ -142,9 +144,14 @@
   }
 
   onMount(() => {
-    last().then(sjekkTailscale)
-    window.addEventListener('focus', sjekkTailscale)
-    return () => window.removeEventListener('focus', sjekkTailscale)
+    last()
+    // Innloggingen kan ha endret seg i en annen fane, eller økten kan være over.
+    window.addEventListener('focus', hentMeg)
+    window.addEventListener(UTLOGGET, hentMeg)
+    return () => {
+      window.removeEventListener('focus', hentMeg)
+      window.removeEventListener(UTLOGGET, hentMeg)
+    }
   })
 </script>
 
@@ -152,12 +159,31 @@
   <a href="https://kode15.app" aria-label="Til startsiden kode15.app">
     <img class="k15-logo" src="kode15-app-logo.png" alt="KODE15.app" />
   </a>
+  {#if modus && !prove}
+    <div class="bv-konto">
+      {#if meg.innlogget}
+        <a class="bv-konto-navn" href="https://kontakter.kode15.app" title="Din innlogging i Kontakter">{meg.navn || 'Innlogget'}</a>
+        <a class="k15-btn k15-btn-secondary" href="oidc/logg-ut">Logg ut</a>
+      {:else}
+        <a class="k15-btn k15-btn-secondary" href="oidc/logg-inn">Logg inn</a>
+      {/if}
+    </div>
+  {/if}
 </header>
 
 <main class="bv-side">
+  <!-- Brødsmulene begynner med en gaffel: det er to veier hit, fra
+       hoveddomenet kode15.no og fra driftsdomenet kode15.app. -->
   <nav class="k15-smuler" aria-label="Brødsmuler">
-    <a href="https://kode15.app">kode15.app</a>
-    <span class="skille">/</span>
+    <span class="gaffel" role="group" aria-label="To veier hit">
+      <a href="https://kode15.no">kode15.no</a>
+      <a href="https://kode15.app">kode15.app</a>
+    </span>
+    <svg class="gaffelstrek" viewBox="0 0 30 36" aria-hidden="true">
+      <path d="M1 9 C 15 9, 13 18, 27 18" />
+      <path d="M1 27 C 15 27, 13 18, 27 18" />
+      <circle cx="27" cy="18" r="2.5" />
+    </svg>
     <span class="naa" aria-current="page">Bitvordr</span>
   </nav>
 
@@ -224,28 +250,25 @@
       {:else}
         <span class="bv-merke bv-gul">Ikke koblet til {modus.lager}</span>
       {/if}
-      {#if full}
-        <span class="bv-merke">Full modus over Tailscale</span>
-      {:else}
-        <span class="bv-merke">Lesemodus</span>
-        {#if modus.full_url}
-          {#if tailscale === 'ja'}
-            <a class="k15-btn k15-btn-primary bv-liten" href={modus.full_url}>Åpne full modus</a>
-          {:else}
-            <Laast
-              laast
-              tips={tailscale === 'sjekker'
-                ? 'Sjekker om du er på Tailscale …'
-                : 'Krever Tailscale. Koble til Tailscale, så blir knappen aktiv.'}
-            >
-              <button type="button" class="k15-btn k15-btn-primary bv-liten" disabled>Åpne full modus</button>
-            </Laast>
-          {/if}
-        {/if}
+      {#if prove}
+        <span class="bv-merke bv-gul">Prøveutgave uten innlogging</span>
+      {:else if meg.kan_skrive}
+        <span class="bv-merke bv-gronn">Innlogget med passkey</span>
       {/if}
     </p>
-    {#if !full}
-      <p class="bv-lesemodus">Du ser det samme som over Tailscale, men kan ikke endre noe her. {KUN_TAILSCALE}</p>
+    {#if !kanSkrive}
+      <p class="bv-lesemodus">
+        {#if !meg.innlogget}
+          Alle kan se oversikten. For å lagre og installere hemmeligheter må du
+          <a href="oidc/logg-inn">logge inn gjennom Kontakter</a> med passkey.
+        {:else if !meg.har_rettighet}
+          Du er logget inn, men har ikke rettigheten til å lagre og installere hemmeligheter. Du ser det samme som alle
+          andre.
+        {:else}
+          Du er logget inn med kode på SMS. For å lagre og installere hemmeligheter må du logge inn med passkey.
+          <a href="oidc/logg-ut">Logg ut</a>, og logg inn igjen med passkey.
+        {/if}
+      </p>
     {/if}
   {/if}
 
@@ -286,7 +309,7 @@
                   par={utfylt.par}
                   lesbar={utfylt.lesbar}
                   tjenester={tjenester.map(([t]) => t)}
-                  laast={!full}
+                  laast={!kanSkrive}
                   onlagret={last}
                 />
               {/key}
@@ -304,7 +327,7 @@
                 <Gruppe
                   tittel={navn}
                   antall={`${liste.length} par`}
-                  laast={!full}
+                  laast={!kanSkrive}
                   onny={() => (fane === 'drengir' ? åpne(navn, '') : åpne('', navn))}
                 >
                   <table class="bv-tabell">
@@ -319,7 +342,7 @@
                     </thead>
                     <tbody>
                       {#each liste as p (`${p.consumer}/${p.service}/${p.lesbar_type}`)}
-                        <ParRad par={p} {vis} laast={!full} onny={nyFraRad} onendret={last} />
+                        <ParRad par={p} {vis} laast={!kanSkrive} onny={nyFraRad} onendret={last} />
                       {/each}
                     </tbody>
                   </table>

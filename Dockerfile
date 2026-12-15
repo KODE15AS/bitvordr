@@ -29,5 +29,5 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=bygg /app/target/release/bitvordr /usr/local/bin/bitvordr
 USER 65534:65534
-EXPOSE 8000 8001
+EXPOSE 8000
 CMD ["bitvordr"]

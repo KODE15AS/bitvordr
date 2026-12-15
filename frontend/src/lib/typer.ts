@@ -1,4 +1,8 @@
-export type Modus = { modus: 'les' | 'full'; lager: string; koblet: boolean; full_url: string | null }
+// 'web' er den åpne siden, der skriving krever innlogging. 'full' er prøveutgaven.
+export type Modus = { modus: 'web' | 'full'; lager: string; koblet: boolean }
+
+/** Svaret fra api/meg: hvem siden ser deg som. */
+export type Meg = { innlogget: boolean; navn: string; har_rettighet: boolean; passkey: boolean; kan_skrive: boolean }
 
 export type Side = { verdi?: string; opprettet: string; versjoner: number }
 

@@ -8,8 +8,12 @@ services:
     # Ingen env_file: tokenet skal ikke bli miljøvariabel i containeren.
     environment:
       BWS_PROSJEKT: Prosjekt Bitvordr
-      # Lesemodus lenker hit når nettleseren når Tailscale.
-      BITVORDR_FULL_URL: https://cadify104raven.tail14de1b.ts.net:8447/
+      # Innlogging gjennom Kontakter: offentlig OIDC-klient, ingen
+      # hemmelighet. Lagring og levering krever rettigheten og passkey.
+      OIDC_UTSTEDER: https://kontakter.kode15.app
+      OIDC_KLIENT: bitvordr
+      OIDC_TILBAKE: https://bitvordr.kode15.app/oidc/tilbake
+      OIDC_RETTIGHET: "bitvordr:skriv"
     secrets:
       - bws_token
     # Samme bruker som leveringsskriptet på verten, så begge når socketen
@@ -18,12 +22,12 @@ services:
     volumes:
       - ./data:/data
       - ./run:/run/bitvordr
-    # 8001 skriver og publiseres bare på 127.0.0.1 (Tailscale 8447).
-    # 8000 bare leser og publiseres på servernettet, der web-gateway når
-    # den for bitvordr.kode15.app. Containeren står ikke på drengr-nett:
-    # der ville andre drenger nådd 8001 direkte.
+    # 8000 er den åpne siden: alle kan lese, og skriving krever innlogging
+    # gjennom Kontakter. Den publiseres på servernettet, der rutr-gateway
+    # når den for bitvordr.kode15.app. Containeren står ikke på
+    # drengr-nett: der ville andre drenger nådd den utenom rutr-gateway.
+    # 8001 (skriving uten innlogging) finnes bare i prøveutgaven.
     ports:
-      - "127.0.0.1:8502:8001"
       - "10.5.0.22:8505:8000"
     # Ikke read_only: Compose kopierer secrets fra miljøet inn i containeren.
     cap_drop: [ALL]

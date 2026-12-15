@@ -34,25 +34,29 @@ async fn kall(t: &Tilstand, modus: Modus, metode: &str, sti: &str, kropp: Option
 
 const HEMMELIG: &str = "s3cr3t-verdi-som-aldri-skal-vises";
 
+// Den åpne lytteren uten innlogging. Innloggingen selv prøves i tests/innlogging.rs.
 #[tokio::test]
-async fn lesende_lytter_viser_oversikten_men_kan_ikke_skrive_eller_levere() {
+async fn apen_lytter_viser_oversikten_men_skriver_og_leverer_ikke_uten_innlogging() {
     let t = ny();
     let kropp = json!({"consumer":"kontakter","service":"gatewayapi","par":"TOKEN-NAME","lesbar":"sms","verdi":HEMMELIG});
-    let (s, _) = kall(&t, Modus::Les, "POST", "/api/lagre", Some(kropp.clone())).await;
-    assert!(s == StatusCode::METHOD_NOT_ALLOWED || s == StatusCode::NOT_FOUND, "{s}");
+    let (s, _) = kall(&t, Modus::Web, "POST", "/api/lagre", Some(kropp.clone())).await;
+    assert_eq!(s, StatusCode::FORBIDDEN);
     assert_eq!(minne(&t, |m| m.antall()).await, 0);
 
     assert_eq!(kall(&t, Modus::Full, "POST", "/api/lagre", Some(kropp)).await.0, StatusCode::OK);
     let lever = json!({"consumer":"kontakter","service":"gatewayapi","par":"TOKEN-NAME"});
-    let (s, _) = kall(&t, Modus::Les, "POST", "/api/lever", Some(lever)).await;
-    assert!(s == StatusCode::METHOD_NOT_ALLOWED || s == StatusCode::NOT_FOUND, "{s}");
+    let (s, _) = kall(&t, Modus::Web, "POST", "/api/lever", Some(lever)).await;
+    assert_eq!(s, StatusCode::FORBIDDEN);
     assert!(t.levering().data().ordrer.is_empty());
 
-    let (s, ov) = kall(&t, Modus::Les, "GET", "/api/oversikt", None).await;
+    let (s, ov) = kall(&t, Modus::Web, "GET", "/api/oversikt", None).await;
     assert_eq!(s, StatusCode::OK);
     assert!(ov.contains("\"sms\"") && !ov.contains(HEMMELIG));
-    let (_, m) = kall(&t, Modus::Les, "GET", "/api/modus", None).await;
-    assert!(m.contains("\"les\""));
+    let (_, m) = kall(&t, Modus::Web, "GET", "/api/modus", None).await;
+    assert!(m.contains("\"web\""));
+    // Innloggingen finnes bare på den åpne lytteren.
+    assert_eq!(kall(&t, Modus::Full, "GET", "/api/meg", None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(kall(&t, Modus::Leverer, "GET", "/api/meg", None).await.0, StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]
@@ -71,7 +75,7 @@ async fn lagrer_par_uten_a_vise_verdien() {
     assert_eq!(par["lesbar"]["verdi"], "sms");
     assert!(par["hemmelig"].get("verdi").is_none());
 
-    let (_, st) = kall(&t, Modus::Les, "GET", "/api/struktur", None).await;
+    let (_, st) = kall(&t, Modus::Web, "GET", "/api/struktur", None).await;
     assert!(!st.contains(HEMMELIG) && !st.contains("sms") && !st.contains("opprettet"));
     assert!(st.contains("kontakter/gatewayapi/TOKEN-NAME") && st.contains("kontakter/gatewayapi/TOKEN-VALUE"));
 }

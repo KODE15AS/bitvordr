@@ -1,6 +1,7 @@
 use std::process::ExitCode;
 use std::time::Duration;
 
+use bitvordr::innlogging::Innlogging;
 use bitvordr::lager::{Bitwarden, Lager, Minne};
 use bitvordr::levering::Levering;
 use bitvordr::{Modus, Tilstand, app};
@@ -29,7 +30,7 @@ async fn main() -> ExitCode {
     }
 }
 
-/// For healthcheck i Compose: spør den lesende lytteren.
+/// For healthcheck i Compose: spør den åpne lytteren.
 async fn helse() -> ExitCode {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     let Ok(mut s) = tokio::net::TcpStream::connect("127.0.0.1:8000").await else {
@@ -65,11 +66,18 @@ async fn tjener() -> ExitCode {
             }
         }
     };
+    let inn = match Innlogging::fra_miljo() {
+        Ok(i) => i,
+        Err(e) => {
+            tracing::error!("OIDC_TILBAKE: {e}");
+            return ExitCode::from(1);
+        }
+    };
     let tilstand = if prove {
         tracing::warn!("LAGER=minne: prøvelager i minnet. Ingenting lagres i Bitwarden.");
-        Tilstand::med_levering(Ok(Lager::Minne(Minne::default())), levering)
+        Tilstand::bygg(Ok(Lager::Minne(Minne::default())), levering, inn)
     } else {
-        Tilstand::med_levering(Err("Kobler til Bitwarden.".into()), levering)
+        Tilstand::bygg(Err("Kobler til Bitwarden.".into()), levering, inn)
     };
 
     if !prove {
@@ -93,17 +101,24 @@ async fn tjener() -> ExitCode {
         });
     }
 
-    let (les, full) = match (
-        tokio::net::TcpListener::bind("0.0.0.0:8000").await,
-        tokio::net::TcpListener::bind("0.0.0.0:8001").await,
-    ) {
-        (Ok(l), Ok(f)) => (l, f),
-        _ => {
-            tracing::error!("Kunne ikke lytte på port 8000 og 8001.");
-            return ExitCode::from(1);
-        }
+    let Ok(web) = tokio::net::TcpListener::bind("0.0.0.0:8000").await else {
+        tracing::error!("Kunne ikke lytte på port 8000.");
+        return ExitCode::from(1);
     };
-    tracing::info!("Lytter på 8000 (les) og 8001 (full).");
+    tracing::info!("Lytter på 8000 (åpen side, skriving krever innlogging gjennom Kontakter).");
+
+    // Skriving uten innlogging finnes bare med prøvelageret.
+    let full = if prove {
+        let Ok(l) = tokio::net::TcpListener::bind("0.0.0.0:8001").await else {
+            tracing::error!("Kunne ikke lytte på port 8001.");
+            return ExitCode::from(1);
+        };
+        tracing::warn!("Prøveutgave: lytter på 8001 uten innlogging.");
+        let app = app(tilstand.clone(), Modus::Full);
+        Some(tokio::spawn(async move { axum::serve(l, app).with_graceful_shutdown(stopp()).await }))
+    } else {
+        None
+    };
 
     let leverer = match leverer_socket() {
         Ok(Some(l)) => {
@@ -121,10 +136,8 @@ async fn tjener() -> ExitCode {
         }
     };
 
-    let les = axum::serve(les, app(tilstand.clone(), Modus::Les)).with_graceful_shutdown(stopp());
-    let full = axum::serve(full, app(tilstand, Modus::Full)).with_graceful_shutdown(stopp());
-    let svar = tokio::try_join!(les.into_future(), full.into_future());
-    if let Some(l) = leverer {
+    let svar = axum::serve(web, app(tilstand, Modus::Web)).with_graceful_shutdown(stopp()).await;
+    for l in [full, leverer].into_iter().flatten() {
         let _ = l.await;
     }
     match svar {

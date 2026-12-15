@@ -42,8 +42,9 @@ serveren det skal gjenreise.
 8. **Normal drift trenger ikke Bitwarden.** Secrets Manager brukes bare ved
    oppsett og rotasjon. Leverte filer holder drengene i gang om Bitwarden
    er nede.
-9. **Tilgang:** offentlig lesing, all skriving over Tailscale inntil felles
-   innlogging er i drift (se Tilgang).
+9. **Tilgang:** offentlig lesing. Lagring og levering krever innlogging
+   gjennom Kontakter med passkey og rettigheten `bitvordr:skriv` (Jørn
+   15.12.2026, se Tilgang). Før det gikk all skriving over Tailscale.
 10. **Felles innlogging for alle drenger** er besluttet som retning, og blir
     en egen plattformnorm (peker til `raven-platform` og `nokkel`
     11.12.2026). Bitvordr venter ikke på den.
@@ -119,8 +120,10 @@ eller slette.
   1. **Drengir:** én sammenleggbar gruppe per drengr.
   2. **Tjenester:** én sammenleggbar gruppe per tjeneste.
   3. **Navn og ny hemmelighet:** en ryddig liste over alle navn, og
-     skjemaet for å legge inn. I lesemodus heter fanen «Navn» og viser
-     bare listen.
+     skjemaet for å legge inn.
+- Toppen har «Logg inn» og «Logg ut» (gjennom Kontakter) til høyre.
+  Brødsmulene begynner med gaffelen: to veier hit, fra kode15.no og
+  kode15.app (samme løsning som i Kontakter).
 - Hvert par vises på én rad med fullt navn og den lesbare verdien, og to
   tilstander: *lagret i Bitwarden* og *levert til drengen* (dato).
   Ufullstendige par markeres gult. Signalskalaen i profilen gjenbrukes for
@@ -141,23 +144,28 @@ eller slette.
 
 ## Tilgang
 
-- **Nå:** lesemodus på web i `web-gateway` (bare GET/HEAD, headeren
-  `X-K15-Modus: les` skjuler knappene). Offentlig visning er identisk
-  med visningen over Tailscale: navn, lesbare verdier, datoer, reserver
-  og leveringsstatus (besluttet av Jørn 12.12.2026, Kerckhoffs: alt
-  rundt låsen er åpent, bare verdiene er nøkkelen). Handlingene er grået
-  ut med forklaringen «Handlinger i Bitvordr er bare tilgjengelige over
-  Tailscale.» «Åpne full modus» blir aktiv når nettleseren når
-  `BITVORDR_FULL_URL`, altså når den er på tailnettet. All skriving og
-  levering over Tailscale; den lesende lytteren har ikke rutene.
-- **Senere:** felles innlogging gjennom `nokkel`, rollen «super admin» fra
-  `kontakter`. Da gjelder:
-  - Skriving fra offentlig URL krever registrert enhet og kode, ikke bare
-    SMS.
-  - Levering til en drengr går som bestilling (norm «bestilling»), eller
-    holdes over Tailscale.
-  - Tildeling av «super admin» i `kontakter` logges og varsles til
-    Sikkerhetssjefen.
+- **Nå (Jørn 15.12.2026):** én åpen side, `bitvordr.kode15.app` gjennom
+  `rutr-gateway`. Tailscale Serve på 8447 og lytteren uten innlogging er
+  tatt bort.
+  - **Lesing er åpen for alle** og viser det samme som før: navn, lesbare
+    verdier, datoer, reserver og leveringsstatus (Jørn 12.12.2026,
+    Kerckhoffs: alt rundt låsen er åpent, bare verdiene er nøkkelen).
+  - **Lagring og levering** krever innlogging gjennom Kontakter. Personen
+    må ha rettigheten `bitvordr:skriv` og være logget inn med passkey:
+    «registrert enhet og kode, ikke bare SMS» (Jørn 11.12.2026). Bitvordr
+    spør Kontakter på nytt før hvert skrivende kall.
+  - Uten dette er handlingene grået ut, og hover sier hvorfor: ikke
+    innlogget, mangler rettigheten, eller logget inn med kode på SMS.
+  - Rettigheten ligger i rollen super admin bestemmer. Rollen «Super
+    admin» i Kontakter har faste rettigheter og kan ikke få den, så den
+    gir ikke skriving her.
+- **Avvik fra 11.12.2026, til vurdering:** da var planen at levering til
+  en drengr skulle gå som bestilling (norm «bestilling») eller holdes
+  over Tailscale. Nå følger «Installer på Raven» lagringen ut på åpent
+  web, bak samme innlogging. Sikkerhetssjefen har fått peker
+  (`sikkerhetssjef/handover/2026-12-15-peker-fra-rutr-gateway-bitvordr-skriving-med-innlogging.md`).
+- **Ikke gjort:** tildeling av rollen som gir `bitvordr:skriv`, logges i
+  Kontakter, men varsles ikke til Sikkerhetssjefen ennå.
 
 ## Etapper
 
@@ -201,8 +209,12 @@ eller slette.
       nedtrekksmeny for tjeneste, «Prøvd» fjernet
 - [x] Åpent web identisk med Tailscale-visningen, handlingene låst og
       «Åpne full modus» når nettleseren når tailnettet (Jørn 12.12.2026)
-- [ ] Før skrivemodus flyttes ut av Tailscale (etappe 5): meld fra til
-      Sikkerhetssjefen, som vurderer lesemodus-blokken på nytt
+- [x] Før skrivemodus flyttes ut av Tailscale (etappe 5): meldt fra til
+      Sikkerhetssjefen 15.12.2026 med peker (se Tilgang). Vurderingen
+      deres står igjen
+- [x] Innlogging gjennom Kontakter for lagring og levering, og
+      `bitvordr.kode15.app` som eneste vei inn (agenten i rutr-gateway,
+      Jørn 15.12.2026). Tailscale Serve 8447 og port 8502 er borte
 
 ### Etappe 2 — levering
 
@@ -241,7 +253,13 @@ eller slette.
 
 ### Etappe 5 — felles innlogging
 
-- [ ] Kobles på når normen og `nokkel` er klare
+- [x] Koblet på Kontakter 15.12.2026: offentlig OIDC-klient `bitvordr`,
+      rettigheten `bitvordr:skriv`, passkey kreves for å skrive
+- [ ] Super admin legger `bitvordr:skriv` i en rolle (Jørn bestemmer
+      hvilken). Til det er gjort, kan ingen lagre eller levere
+- [ ] Sikkerhetssjefen vurderer flyttingen (peker 15.12.2026)
+- [ ] Levering som bestilling (norm «bestilling»), hvis Jørn fortsatt vil
+      ha det når skrivingen står bak innlogging
 
 ## Tekniske valg (Chat 1, 11.12.2026)
 
@@ -253,10 +271,15 @@ eller slette.
   navn. Opprettelsesdatoen kommer bare med `get_by_ids`, som også gir
   verdien. Hemmelige verdier nullstilles (`zeroize`) straks de er lest.
   Listen gjenbrukes i 60 sekunder.
-- **To lyttere i stedet for en header.** Port 8000 gir den samme
-  oversikten, men har ikke rutene for å lagre og levere (12.12.2026; før
-  det bare strukturen). Port 8001 gir alt og publiseres bare på
-  `127.0.0.1:8502`. Lesemodusen hviler ikke på `X-K15-Modus`.
+- **Lytteren avgjør, ikke en header.** Port 8000 er den åpne siden, der
+  rutene for å lagre og levere står bak innloggingen (`innlogging::vakt`).
+  Port 8001 skriver uten innlogging og startes bare med prøvelageret
+  (`LAGER=minne`); `sjekk.sh` stopper `LAGER` og port 8001 i
+  `compose.yaml`. Ingenting hviler på `X-K15-Modus`.
+- **Innloggingen bruker samme reqwest og rustls som Bitwardens SDK**, med
+  rotsertifikatene fra systemet (`rustls-tls-native-roots`). Kontakter nås
+  på den offentlige adressen fra containeren.
+- **Økter i minnet.** En omstart av containeren logger alle ut.
 - **Tokenet er en Compose-secret** fra `BWS_ACCESS_TOKEN` i `.env`, montert
   som `/run/secrets/bws_token`. Det synes ikke i `env` eller
   `docker inspect` (prøvd). Prisen er at containeren ikke kan ha
@@ -264,11 +287,10 @@ eller slette.
   Containeren kjører som 1000:1000 (samme som leveringsskriptet, for
   socketen i `run/`), uten Linux-rettigheter og med
   `no-new-privileges`.
-- **Tilgang inntil felles innlogging (Jørn 11.12.2026):** Tailscale gir
-  skrivemodus (8447 til 8001 på `127.0.0.1:8502`), web gir lesemodus
-  (`bitvordr.kode15.app` gjennom `web-gateway` til 8000 på
-  `10.5.0.22:8505`, raven-monitor-mønsteret). Containeren står ikke på
-  `drengr-nett`.
+- **Tilgang (Jørn 15.12.2026):** `bitvordr.kode15.app` gjennom
+  `rutr-gateway` til 8000 på `10.5.0.22:8505`. Containeren står ikke på
+  `drengr-nett`. Fra 11.12 til 15.12.2026 ga Tailscale skrivemodus (8447
+  til 8001 på `127.0.0.1:8502`) og web lesemodus.
 - **Bitvordrs eget token** er nytt, laget direkte i Bitwarden og overført
   med `hent.py` (Jørn 11.12.2026). Det brukes permanent.
 

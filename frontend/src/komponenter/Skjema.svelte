@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { getContext, untrack } from 'svelte'
   import { api, ApiFeil } from '../lib/api'
   import { EKSEMPEL, erLedd, forhandsvis, makker, PAR, TYPEINFO } from '../lib/navn'
   import type { Lagret } from '../lib/typer'
-  import Laast, { KUN_TAILSCALE } from './Laast.svelte'
+  import Laast, { LAAST_GRUNN } from './Laast.svelte'
 
   type Props = {
     consumer?: string
@@ -17,6 +17,7 @@
   let { consumer = '', service = '', par = 'USER', lesbar: lesbarFra = '', tjenester, laast, onlagret }: Props = $props()
 
   const NY = '__ny'
+  const grunn = getContext<() => string>(LAAST_GRUNN)
 
   // Feltene starter med verdiene skjemaet ble åpnet med, og redigeres her.
   let c = $state(untrack(() => consumer))
@@ -74,7 +75,7 @@
 
 <form class="bv-skjema k15-card" onsubmit={lagre} autocomplete="off">
   <h3>Ny hemmelighet</h3>
-  {#if laast}<p class="bv-laast-linje">{KUN_TAILSCALE} Her ser du skjemaet, men kan ikke fylle det ut.</p>{/if}
+  {#if laast}<p class="bv-laast-linje">{grunn()} Her ser du skjemaet, men kan ikke fylle det ut.</p>{/if}
 
   <fieldset class="bv-skjema-felt" disabled={laast}>
 

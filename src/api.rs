@@ -1,8 +1,8 @@
 //! API-et. Ingen svar inneholder en hemmelig verdi.
 
-use axum::Json;
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
+use axum::{Extension, Json};
 use axum::response::{IntoResponse, Response};
 use rand::Rng;
 use rand::distributions::Alphanumeric;
@@ -11,6 +11,7 @@ use serde::Deserialize;
 use serde_json::json;
 use zeroize::Zeroizing;
 
+use crate::innlogging::Person;
 use crate::navn::{Navn, Type};
 use crate::oversikt::Leveringsstatus;
 use crate::{Tilstand, oversikt};
@@ -38,12 +39,11 @@ async fn modus(t: &Tilstand, modus: &str) -> Response {
         Ok(l) => (l.beskrivelse(), true),
         Err(_) => ("Bitwarden Secrets Manager", false),
     };
-    let full_url = std::env::var("BITVORDR_FULL_URL").ok().filter(|v| !v.is_empty());
-    Json(json!({ "modus": modus, "lager": lager, "koblet": koblet, "full_url": full_url })).into_response()
+    Json(json!({ "modus": modus, "lager": lager, "koblet": koblet })).into_response()
 }
 
-pub async fn modus_les(State(t): State<Tilstand>) -> Response {
-    modus(&t, "les").await
+pub async fn modus_web(State(t): State<Tilstand>) -> Response {
+    modus(&t, "web").await
 }
 
 pub async fn modus_full(State(t): State<Tilstand>) -> Response {
@@ -93,6 +93,14 @@ pub async fn oversikt(State(t): State<Tilstand>) -> Response {
     Json(ov).into_response()
 }
 
+/// Hvem som gjorde det, til loggen. Uten person er det prøveutgaven.
+fn av(person: &Option<Extension<Person>>) -> String {
+    match person {
+        Some(Extension(p)) => format!(" av person {} ({})", p.id, p.navn),
+        None => String::new(),
+    }
+}
+
 fn har_header(headers: &HeaderMap) -> bool {
     // Et skjema på en annen side kan ikke sette egne headere uten CORS.
     headers.get("x-bitvordr").map(|v| v.as_bytes()) == Some(b"1")
@@ -110,7 +118,12 @@ pub struct Lever {
 }
 
 /// Bestiller levering av et helt par. Verdiene går aldri gjennom dette kallet.
-pub async fn lever(State(t): State<Tilstand>, headers: HeaderMap, Json(inn): Json<Lever>) -> Response {
+pub async fn lever(
+    State(t): State<Tilstand>,
+    person: Option<Extension<Person>>,
+    headers: HeaderMap,
+    Json(inn): Json<Lever>,
+) -> Response {
     if !har_header(&headers) {
         return feil(StatusCode::FORBIDDEN, "Mangler headeren X-Bitvordr.");
     }
@@ -147,7 +160,7 @@ pub async fn lever(State(t): State<Tilstand>, headers: HeaderMap, Json(inn): Jso
     }
     match t.levering().bestill(&lesbart.consumer, &lesbart.service, typ.som_str(), &til) {
         Ok(o) => {
-            tracing::info!("Levering bestilt: {lesbart} til {til}.");
+            tracing::info!("Levering bestilt{}: {lesbart} til {til}.", av(&person));
             Json(json!({ "ordre": o.id, "til": o.til })).into_response()
         }
         Err(e) => {
@@ -260,7 +273,12 @@ fn generer() -> Zeroizing<String> {
 
 /// Lagrer den hemmelige verdien og, når den er med, den lesbare.
 /// Det lages alltid nye oppføringer. Ingenting overskrives.
-pub async fn lagre(State(t): State<Tilstand>, headers: HeaderMap, Json(inn): Json<Lagre>) -> Response {
+pub async fn lagre(
+    State(t): State<Tilstand>,
+    person: Option<Extension<Person>>,
+    headers: HeaderMap,
+    Json(inn): Json<Lagre>,
+) -> Response {
     if !har_header(&headers) {
         return feil(StatusCode::FORBIDDEN, "Mangler headeren X-Bitvordr.");
     }
@@ -320,7 +338,7 @@ pub async fn lagre(State(t): State<Tilstand>, headers: HeaderMap, Json(inn): Jso
         tracing::warn!("{e}");
         return feil(StatusCode::BAD_GATEWAY, format!("Bitwarden lagret ikke {hemmelig}."));
     }
-    tracing::info!("Lagret {hemmelig}.");
+    tracing::info!("Lagret {hemmelig}{}.", av(&person));
     lagret.push(hemmelig.to_string());
 
     if let Some(l) = lesbar {
@@ -333,7 +351,7 @@ pub async fn lagre(State(t): State<Tilstand>, headers: HeaderMap, Json(inn): Jso
                 format!("{hemmelig} er lagret, men ikke {lesbart}. Lagre {} på nytt.", lesbart.typ),
             );
         }
-        tracing::info!("Lagret {lesbart}.");
+        tracing::info!("Lagret {lesbart}{}.", av(&person));
         lagret.push(lesbart.to_string());
     }
 

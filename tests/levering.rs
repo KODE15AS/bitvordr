@@ -70,11 +70,11 @@ async fn bestilling_henting_og_kvittering() {
 async fn verdiene_finnes_bare_pa_leveringssocketen() {
     let t = med_par().await;
     kall(&t, Modus::Full, "POST", "/api/lever", Some(json!({"consumer":"kontakter","service":"postgres-raven","par":"USER"}))).await;
-    for modus in [Modus::Les, Modus::Full] {
+    for modus in [Modus::Web, Modus::Full] {
         let (s, _) = kall(&t, modus, "GET", "/lever/ordrer", None).await;
         assert_ne!(s, StatusCode::OK);
     }
-    let (s, _) = kall(&t, Modus::Les, "POST", "/api/lever", Some(json!({"consumer":"kontakter","service":"postgres-raven","par":"USER"}))).await;
+    let (s, _) = kall(&t, Modus::Web, "POST", "/api/lever", Some(json!({"consumer":"kontakter","service":"postgres-raven","par":"USER"}))).await;
     assert_ne!(s, StatusCode::OK);
 }
 
