@@ -22,6 +22,13 @@ fila ved hvert kall.
 
 ## 2. Ny hemmelighet: `shared/blogeditor-wordpress`
 
+**Avlyst (Jørn 19.12.2026).** Hemmeligheten lages ikke. Den går bare
+mellom to drenger, og norm «kontoer» sier at nye interne hemmeligheter ikke
+legges i Bitvordr. WordPress kjenner i stedet igjen Blogeditor på
+`X-Rutr-Drengr: blogeditor`, som rutr-gateway setter (kontrakten i
+`rutr-gateway/README.md`). Pekere med det er gitt til `rutr-gateway`,
+`wordpress-kode15-no` og `blogeditor`. Teksten under står som den kom.
+
 Blogeditor kaller REST-API-et til `wordpress-kode15-no` på vegne av
 personen som er logget inn. WordPress kjenner igjen Blogeditor på en delt
 hemmelighet i overskriften `X-Blogeditor-Token` (mu-pluginen
