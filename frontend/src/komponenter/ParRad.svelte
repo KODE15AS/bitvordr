@@ -4,8 +4,8 @@
   import type { Par } from '../lib/typer'
   import Laast from './Laast.svelte'
 
-  type Props = { par: Par; vis: 'consumer' | 'service'; kjente: string[]; laast: boolean; onny: (p: Par) => void; onendret: () => void }
-  let { par, vis, kjente, laast, onny, onendret }: Props = $props()
+  type Props = { par: Par; kjente: string[]; laast: boolean; onny: (p: Par) => void; onendret: () => void }
+  let { par, kjente, laast, onny, onendret }: Props = $props()
 
   const mangel = $derived(mangler(par))
   const reserver = $derived((par.hemmelig?.versjoner ?? 1) - 1)
@@ -54,21 +54,20 @@
 </script>
 
 <tr class:bv-ufullstendig={mangel}>
-  <td><code>{par[vis]}</code></td>
-  <td>
-    <code>{par.consumer}/{par.service}/{par.lesbar_type}</code>
-    {#if par.lesbar?.verdi}<span class="bv-lesbar">{par.lesbar.verdi}</span>{/if}
+  <td class="bv-navnecelle"><code><span>{par.consumer}/</span><wbr /><span>{par.service}/</span><wbr /><span>{par.lesbar_type}</span></code>
+    {#if par.lesbar?.verdi}<span class="bv-mobil-beskrivelse">{par.lesbar.verdi}</span>{/if}
   </td>
   <td>
+    {#if par.lesbar?.verdi}{par.lesbar.verdi}{:else}<span class="bv-tom">Ingen lesbar verdi</span>{/if}
+  </td>
+  <td>
+    <div class="bv-leveringer">
     {#if mangel}
       <span class="bv-merke bv-gul">Ufullstendig par: mangler {mangel}.</span>
     {:else if par.hemmelig}
       <span class="bv-merke bv-gronn">Lagret {dato(par.hemmelig.opprettet)}</span>
       {#if reserver > 0}<span class="bv-merke">{reserver} i reserve</span>{/if}
     {/if}
-  </td>
-  <td>
-    <div class="bv-leveringer">
     {#each par.leveringer as l (l.til)}
       {@const m = leveringsmerke(l)}
       <span class="bv-merke {m.klasse}" title={delt ? `Til ${l.til}` : undefined}>{delt ? `${l.til}: ` : ''}{m.tekst}</span>
@@ -116,6 +115,7 @@
         {/if}
       </div>
     {/if}
+    <div class="bv-knapperad">
     <Laast {laast} side="foran">
       <button
         type="button"
@@ -129,5 +129,6 @@
         <button type="button" class="k15-btn k15-btn-secondary" disabled={laast} onclick={() => onny(par)}>+ Ny</button>
       {/if}
     </Laast>
+    </div>
   </td>
 </tr>

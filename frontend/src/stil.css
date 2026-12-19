@@ -246,9 +246,21 @@ a.k15-btn { text-decoration: none; display: inline-block; }
 .bv-tabell tr.bv-ufullstendig td:first-child { box-shadow: inset 3px 0 0 var(--k15-signal-gul); }
 .bv-tabell .k15-btn { padding: 4px 14px; }
 .bv-hoyre { text-align: right; }
+/* Hver gruppe er sin egen tabell; faste bredder holder kolonnene på linje. */
+.bv-tabell { table-layout: fixed; }
+.bv-kol-navn { width: 30%; }
+.bv-kol-status { width: 200px; }
+.bv-kol-knapper { width: 190px; }
+.bv-tabell td { overflow-wrap: anywhere; }
+.bv-mobil-beskrivelse { display: none; }
 .bv-knapper { white-space: nowrap; }
-.bv-knapper .k15-btn + .k15-btn { margin-left: 6px; }
-.bv-leveringer { display: flex; flex-wrap: wrap; gap: 4px; }
+.bv-knapperad, .bv-knapperad > .bv-laast { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.bv-knapperad { width: max-content; margin-left: auto; }
+.bv-knapperad .bv-lenke { margin-left: 0; }
+/* Navnet brytes helst etter en skråstrek. */
+.bv-navnecelle code > span { white-space: nowrap; }
+.bv-tom { color: var(--k15-noytralgraa); font-style: italic; }
+.bv-leveringer { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .bv-til {
   font: inherit;
   font-size: 13px;
@@ -328,5 +340,7 @@ code { font-size: 13px; color: var(--k15-tekst); }
   .bv-helt h1 { font-size: 34px; }
   .bv-helt-linje { font-size: 17px; }
   .bv-helt-bilde { width: min(240px, 100%); margin: 20px auto; }
-  .bv-tabell th:nth-child(3), .bv-tabell td:nth-child(3) { display: none; }
+  .bv-tabell th:nth-child(2), .bv-tabell td:nth-child(2) { display: none; }
+  .bv-tabell { table-layout: auto; min-width: 560px; }
+  .bv-mobil-beskrivelse { display: block; margin-top: 4px; font-size: 13px; color: var(--k15-noytralgraa); }
 }

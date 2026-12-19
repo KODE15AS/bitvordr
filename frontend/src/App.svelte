@@ -330,7 +330,6 @@
                 {#each navneliste as n (n)}<li><code>{n}</code></li>{/each}
               </ul>
             {:else}
-              {@const vis = fane === 'drengir' ? 'service' : 'consumer'}
               {#each fane === 'drengir' ? drengir : tjenester as [navn, liste] (navn)}
                 <Gruppe
                   tittel={navn}
@@ -341,16 +340,15 @@
                   <table class="bv-tabell">
                     <thead>
                       <tr>
-                        <th>{fane === 'drengir' ? 'Tjeneste' : 'Drengr'}</th>
-                        <th>Navn</th>
-                        <th>Bitwarden</th>
-                        <th>Levert</th>
-                        <th></th>
+                        <th class="bv-kol-navn">Navn</th>
+                        <th>Beskrivelse</th>
+                        <th class="bv-kol-status">Status</th>
+                        <th class="bv-kol-knapper"></th>
                       </tr>
                     </thead>
                     <tbody>
                       {#each liste as p (`${p.consumer}/${p.service}/${p.lesbar_type}`)}
-                        <ParRad par={p} {vis} {kjente} laast={!kanSkrive} onny={nyFraRad} onendret={last} />
+                        <ParRad par={p} {kjente} laast={!kanSkrive} onny={nyFraRad} onendret={last} />
                       {/each}
                     </tbody>
                   </table>
