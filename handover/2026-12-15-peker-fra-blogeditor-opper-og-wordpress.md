@@ -8,6 +8,13 @@ containeren, bygget fra `ravnkodr`. Den trenger to leveranser.
 
 ## 1. `shared/opper` til blogeditor
 
+> **Status 19.12.2026 (agenten i rutr-gateway, på oppdrag fra Jørn).**
+> `blogeditor` står i `til` i `register/shared/opper/TOKEN-NAME.json`.
+> Leveringen gjenstår, og den kan bare Jørn gjøre (innlogget med
+> passkey): på `https://bitvordr.kode15.app`, raden `shared/opper`, skriv
+> `blogeditor` i feltet for drengr og trykk «Installer på Raven». Ingen
+> omstart trengs. Containeren kjører som bruker 1000 og kan lese filene.
+
 Blogeditor bruker samme nøkkel som Ravnkodr og Cadifai. Den leses av
 tjeneren fra `/run/secrets/opper/TOKEN-VALUE`, og mappen
 `~/dev/blogeditor/secrets/opper/` er montert skrivebeskyttet.
