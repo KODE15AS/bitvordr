@@ -120,7 +120,11 @@ Om verdiene faktisk er like, sjekkes par for par.
 - [ ] Slett gamle sikkerhetskopier med hemmeligheter: `kodelader/.env.bak-sandkasse-20260821-134816`
       (`~/.config/wifiomada.env.bak` slettet 12.12.2026, den var lik `.env`)
 - [ ] Avklar dublett: `epost/app/.env` har samme nøkler som `epost/.env`
-- [ ] Trekk tilbake og slett `~/.config/github/token` og `token-kode15` (94 tegn, trolig gamle Bitwarden-tokener) i etappe 4
+- [ ] `~/.config/github/token-kode15` er GitHub-PAT-en «Cursor access to kode15as every repo» på kontoen KODE15AS,
+      ikke et Bitwarden-token. Pensjonert 19.12.2026: normen peker til `mint-token.sh`. Jørn lar den utløpe
+      24.12.2026 (ukjent om den brukes på PC-en); fila på raven slettes etter det.
+- [ ] `~/.config/github/token` er en GitHub-PAT for Cadify-org og `Watvedt/Tutorials` (utløper 2027-07-18), ikke et
+      Bitwarden-token. Avklares senere: GitHub-appen i Cadify-org i stedet.
 - [ ] Legg `age.key` for mariadb og postgres i Bitwarden som masterkopi utenfor raven (leveres ikke)
 - [ ] Avgjør TLS-nøklene i `certs/` (studio, studio15-light, cadifai): fornye heller enn å lagre
 - [ ] Avgjør EPP-kodene og STW-snapshotene i `~/.config/mcp/`: gyldige inn i Bitvordr, resten slettes
