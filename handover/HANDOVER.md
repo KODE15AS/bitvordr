@@ -398,8 +398,13 @@ hemmeligheten over menyen, knappen «Installer hos <drengr>», «Avbryt»,
 og en advarsel når registeret ikke nevner drengen. Menyen står over
 knappene, så raden ikke blir bredere.
 
-Åpent: Bitvordr kan ikke trekke tilbake en levering. Filene må fjernes for
-hånd, og `data/tilstand.json` sier fortsatt «levert».
+Ryddet samme dag etter klarsignal fra Jørn: filene i
+`blogeditor/secrets/opper-management/` er slettet, og oppføringen er tatt
+ut av `data/tilstand.json` (Bitvordr stoppet mens fila ble rettet, for
+tilstanden holdes i minnet). Nøkkelen var aldri montert i en container.
+
+Åpent: Bitvordr kan ikke trekke tilbake en levering. Det ble gjort for
+hånd her.
 
 - **11.12.2026:** oppstartsdokumentet (Dropbox) inneholdt det gyldige
   tilgangstokenet til maskinkontoen «Raven API». Det ble skrevet ut i
