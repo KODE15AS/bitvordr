@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alleNavn, leveringsmerke, antall, erLedd, forhandsvis, grupper, makker, mangler, navn, PAR, TYPEINFO } from './navn'
+import { alleNavn, leveringsmerke, antall, erLedd, forhandsvis, grupper, kjenteDrengir, makker, mangler, mottakere, navn, PAR, TYPEINFO } from './navn'
 import type { Par } from './typer'
 
 const side = { opprettet: '2026-12-11T12:00:00Z', versjoner: 1 }
@@ -71,5 +71,33 @@ describe('navn', () => {
       'kontakter/tailscale/API-KEY',
       'web-gateway/tailscale/TOKEN-VALUE',
     ])
+  })
+})
+
+describe('mottakere av en delt hemmelighet', () => {
+  const levert = (til: string) => ({ til, tilstand: 'levert' as const, tid: null, gjeldende: true })
+  const opper: Par = {
+    consumer: 'shared', service: 'opper', lesbar_type: 'TOKEN-NAME', hemmelig_type: 'TOKEN-VALUE', lesbar: null, hemmelig: side,
+    leveringer: [levert('ravnkodr'), levert('cadifai')],
+    beskrivelse: { formal: 'Modellbroker.', til: ['blogeditor', 'cadifai', 'ravnkodr'] },
+  }
+  const management: Par = { ...opper, service: 'opper-management', leveringer: [], beskrivelse: { formal: 'Styrer nøklene.' } }
+
+  it('kjenner drengene som eier, har fått eller skal ha noe, uten shared', () => {
+    expect(kjenteDrengir([...par, opper])).toEqual(['blogeditor', 'cadifai', 'kontakter', 'ravnkodr', 'web-gateway'])
+  })
+
+  it('setter den som er bestilt og ikke har fått, først', () => {
+    const m = mottakere(opper, kjenteDrengir([...par, opper]))
+    expect(m.bestilt).toEqual(['blogeditor'])
+    expect(m.har).toEqual(['cadifai', 'ravnkodr'])
+    expect(m.andre).toEqual(['kontakter', 'web-gateway'])
+  })
+
+  it('foreslår ingen når registeret ikke nevner noen', () => {
+    const m = mottakere(management, kjenteDrengir([...par, opper]))
+    expect(m.bestilt).toEqual([])
+    expect(m.har).toEqual([])
+    expect(m.andre).toContain('blogeditor')
   })
 })

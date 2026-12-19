@@ -105,3 +105,27 @@ export function leveringsmerke(l: Levering): { tekst: string; klasse: string } {
   if (!l.gjeldende) return { tekst: 'Ny versjon ikke levert', klasse: 'bv-gul' }
   return { tekst: `Levert ${l.tid ? dato(l.tid) : ''}`.trim(), klasse: 'bv-gronn' }
 }
+
+/** Alle drengir flaten kjenner: de som eier, har fått, eller skal ha en hemmelighet. */
+export function kjenteDrengir(par: Par[]): string[] {
+  const alle = par.flatMap((p) => [p.consumer, ...p.leveringer.map((l) => l.til), ...(p.beskrivelse?.til ?? [])])
+  return [...new Set(alle)].filter((d) => d !== 'shared').sort((a, b) => a.localeCompare(b, 'nb'))
+}
+
+export type Mottakere = { bestilt: string[]; har: string[]; andre: string[] }
+
+/**
+ * Hvem en delt hemmelighet kan installeres hos, i den rekkefølgen menyen
+ * viser dem: de registeret sier skal ha den, men som ikke har fått den,
+ * så de som har den fra før, så resten av drengene.
+ */
+export function mottakere(p: Par, kjente: string[]): Mottakere {
+  const har = p.leveringer.map((l) => l.til)
+  const bestilt = (p.beskrivelse?.til ?? []).filter((t) => !har.includes(t))
+  const sorter = (l: string[]) => [...new Set(l)].sort((a, b) => a.localeCompare(b, 'nb'))
+  return {
+    bestilt: sorter(bestilt),
+    har: sorter(har),
+    andre: sorter(kjente.filter((d) => !har.includes(d) && !bestilt.includes(d))),
+  }
+}

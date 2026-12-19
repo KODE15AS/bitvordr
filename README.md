@@ -97,7 +97,13 @@ Containeren har ikke skrivetilgang til `~/dev`.
   paret, skrevet atomisk med rettighetene 600 i mapper med 700.
 - Skriptet leverer bare til roten av et Git-repo under `~/dev` der
   `secrets/` er utelatt fra Git, og følger ikke symbolske lenker.
-- Delte hemmeligheter (`shared`) leveres til drengen som velges i flaten.
+- Delte hemmeligheter (`shared`) leveres til drengen som velges i en
+  meny på raden. Øverst står drengene registeret sier skal ha den (`til`)
+  og som ikke har fått den, så de som har den, så de andre drengene, og
+  sist «Ny drengr» med et fritt felt. Raden viser «bestilt, ikke levert»
+  for dem som mangler, og advarer når registeret ikke nevner den valgte.
+  En agent som vil ha en delt hemmelighet levert, legger drengen i `til`
+  (`scripts/bestill.py … --til`).
 - Kø og status ligger i `data/tilstand.json`, uten verdier. Flaten viser
   *levert* med dato, og gult når en nyere versjon i Bitwarden ikke er levert.
 - Drengen monterer filene som Compose-secrets (`secrets:` med `file:`).

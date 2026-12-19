@@ -383,6 +383,24 @@ legger bare inn verdien.
 
 ## Hendelser
 
+### 19.12.2026: feil hemmelighet levert til blogeditor
+
+Jørn skulle levere `shared/opper` til `blogeditor`. Feltet for drengr var
+fri tekst, det gjorde tabellen bredere enn kortet, og knappen havnet
+delvis utenfor. Kl. 15.34 ble `shared/opper-management` levert i stedet
+(raden under). Filene ligger i `blogeditor/secrets/opper-management/`,
+som ikke er montert i containeren. Oppdaget av agenten i `rutr-gateway`
+samme time, i leveringsloggen.
+
+Rettet i flaten samme dag (`ParRad.svelte`, `navn.ts`): meny i stedet for
+fri tekst, med den bestilte drengen valgt på forhånd, navnet på
+hemmeligheten over menyen, knappen «Installer hos <drengr>», «Avbryt»,
+og en advarsel når registeret ikke nevner drengen. Menyen står over
+knappene, så raden ikke blir bredere.
+
+Åpent: Bitvordr kan ikke trekke tilbake en levering. Filene må fjernes for
+hånd, og `data/tilstand.json` sier fortsatt «levert».
+
 - **11.12.2026:** oppstartsdokumentet (Dropbox) inneholdt det gyldige
   tilgangstokenet til maskinkontoen «Raven API». Det ble skrevet ut i
   Chat 0. Tokenet regnes som lekket og må tilbakekalles og byttes. Lenken

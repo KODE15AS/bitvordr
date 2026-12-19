@@ -14,6 +14,8 @@ export type Par = {
   lesbar: Side | null
   hemmelig: Side | null
   leveringer: Levering[]
+  /** Fra registeret. `til` er drengene en delt hemmelighet skal til. */
+  beskrivelse?: { formal: string; til?: string[] } | null
 }
 
 export type Levering = {

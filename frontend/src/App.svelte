@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, setContext } from 'svelte'
   import { api, ApiFeil, UTLOGGET } from './lib/api'
-  import { alleNavn, antall, grupper } from './lib/navn'
+  import { alleNavn, antall, grupper, kjenteDrengir } from './lib/navn'
   import type { Meg, Modus, Oversikt, Par } from './lib/typer'
   import Gruppe from './komponenter/Gruppe.svelte'
   import { LAAST_GRUNN } from './komponenter/Laast.svelte'
@@ -22,6 +22,7 @@
 
   const drengir = $derived(oversikt ? grupper(oversikt.par, 'consumer') : [])
   const tjenester = $derived(oversikt ? grupper(oversikt.par, 'service') : [])
+  const kjente = $derived(oversikt ? kjenteDrengir(oversikt.par) : [])
   // Prøveutgaven ('full') skriver uten innlogging. På den åpne siden avgjør Kontakter.
   const prove = $derived(modus?.modus === 'full')
   const kanSkrive = $derived(prove || meg.kan_skrive)
@@ -349,7 +350,7 @@
                     </thead>
                     <tbody>
                       {#each liste as p (`${p.consumer}/${p.service}/${p.lesbar_type}`)}
-                        <ParRad par={p} {vis} laast={!kanSkrive} onny={nyFraRad} onendret={last} />
+                        <ParRad par={p} {vis} {kjente} laast={!kanSkrive} onny={nyFraRad} onendret={last} />
                       {/each}
                     </tbody>
                   </table>
